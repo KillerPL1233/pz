@@ -8,9 +8,14 @@ Poniższa instrukcja pokazuje jak krok po kroku uruchomić projekt w środowisku
 
 ### 1️⃣ Stwórz środowisko wirtualne (VENV)
 ```bash
-python3 -m venv venv
+---- # Linux
+python3 -m venv venv            # Linux
 source venv/bin/activate       # Linux / macOS
-# venv\Scripts\activate      # Windows PowerShell
+
+---- # Windows
+python -m venv venv
+venv\Scripts\activate      # Windows PowerShell
+
 ```
 
 ### 2️⃣ Pobierz potrzebne paczki
