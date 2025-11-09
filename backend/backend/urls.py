@@ -16,7 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from notifications.views import UrgentMessageListView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/urgent-messages/', UrgentMessageListView.as_view(), name='urgent-messages'),
 ]
