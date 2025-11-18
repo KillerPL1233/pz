@@ -68,3 +68,25 @@ Frontend będzie dostępny pod adresem:
 ---
 
 💡 **Uwaga:** Upewnij się, że masz aktywne środowisko `venv` przed uruchomieniem backendu.
+
+ZFŚS – Rejestr Wniosków
+Frontend
+
+🔗 Strona główna aplikacji (lista wniosków)
+http://localhost:3000/zfss
+
+Backend – API
+
+🔗 Lista wniosków (API)
+http://127.0.0.1:8000/api/wnioski/
+
+🔗 Szczegóły wniosku (API)
+http://127.0.0.1:8000/api/wnioski/1/
+
+(zmień 1 na dowolne ID)
+
+🔗 Eksport do CSV
+http://127.0.0.1:8000/api/export/
+
+🔗 Panel administracyjny Django
+http://127.0.0.1:8000/admin/
