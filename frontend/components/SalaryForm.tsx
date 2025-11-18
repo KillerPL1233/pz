@@ -1,0 +1,200 @@
+import React, { useState, useEffect } from 'react'
+import axios from 'axios'
+
+interface Allowance {
+  id: number | string
+  name: string
+  is_percent: boolean
+  value: number | string
+}
+
+interface Deduction {
+  id: number | string
+  name: string
+  is_percent: boolean
+  value: number | string
+}
+
+interface Props {
+  allowances: Allowance[]
+  deductions: Deduction[]
+  onResult: (r: any) => void
+}
+
+export default function SalaryForm({ allowances, deductions, onResult }: Props) {
+  const [base, setBase] = useState<string>('3000')
+  const [checkedAllowances, setCheckedAllowances] = useState<Record<string, boolean>>({})
+  const [checkedDeductions, setCheckedDeductions] = useState<Record<string, boolean>>({})
+  const [netAmount, setNetAmount] = useState<number>(0)
+  const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
+
+  const parseBase = () => {
+    const cleaned = String(base).replace(',', '.').trim()
+    const n = Number(cleaned)
+    return Number.isFinite(n) ? n : 0
+  }
+
+  function toggleAllowance(id: number | string) {
+    const key = String(id)
+    setCheckedAllowances(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  function toggleDeduction(id: number | string) {
+    const key = String(id)
+    setCheckedDeductions(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  // Automatyczne przeliczanie netto na bieżąco
+  useEffect(() => {
+    const baseNum = parseBase()
+    const taxRate = 0.12
+    const tax = baseNum * taxRate
+
+    let totalAllowances = 0
+    allowances.forEach(a => {
+      if (checkedAllowances[String(a.id)]) {
+        const val = Number(a.value)
+        totalAllowances += a.is_percent ? (baseNum * val / 100) : val
+      }
+    })
+
+    let totalDeductions = 0
+    deductions.forEach(d => {
+      if (checkedDeductions[String(d.id)]) {
+        const val = Number(d.value)
+        totalDeductions += d.is_percent ? (baseNum * val / 100) : val
+      }
+    })
+
+    const net = baseNum - tax + totalAllowances - totalDeductions
+    setNetAmount(Number(net.toFixed(2)))
+  }, [base, checkedAllowances, checkedDeductions, allowances, deductions])
+
+  function handleCalculate(e: React.FormEvent) {
+    e.preventDefault()
+    const netBase = parseBase()
+
+    const allowancesPayload: Record<string, string> = {}
+    const deductionsPayload: Record<string, string> = {}
+
+    for (const a of allowances) {
+      const id = String(a.id)
+      if (checkedAllowances[id]) {
+        const valueNum = Number(a.value)
+        allowancesPayload[id] = (a.is_percent ? netBase * (valueNum / 100) : valueNum).toFixed(2)
+      }
+    }
+
+    for (const d of deductions) {
+      const id = String(d.id)
+      if (checkedDeductions[id]) {
+        const valueNum = Number(d.value)
+        deductionsPayload[id] = (d.is_percent ? netBase * (valueNum / 100) : valueNum).toFixed(2)
+      }
+    }
+
+    const payload = {
+      base_salary: netBase,
+      allowances: allowancesPayload,
+      deductions: deductionsPayload,
+    }
+
+    axios
+      .post(`${API}/payslips/`, payload)
+      .then(r => onResult(r.data))
+      .catch(err => {
+        console.error(err)
+        alert('Błąd przy obliczaniu — sprawdź konsolę')
+      })
+  }
+
+  return (
+    <form onSubmit={handleCalculate} className="mb-6 space-y-4">
+      <div>
+        <label className="block mb-1">Podstawa netto (PLN)</label>
+        <input
+          value={base}
+          onChange={e => setBase(e.target.value)}
+          className="border p-2 w-40"
+          inputMode="decimal"
+        />
+      </div>
+
+      <div className="mb-2 text-lg font-semibold">
+        Szacowane netto: {netAmount.toFixed(2)} zł
+      </div>
+
+      <div>
+        <h3 className="font-semibold mb-2">Dodatki (zaznacz, aby dodać)</h3>
+        {allowances.length === 0 && (
+          <div className="text-sm text-gray-600 mb-2">Brak zdefiniowanych dodatków</div>
+        )}
+        {allowances.map(a => {
+          const id = String(a.id)
+          const checked = !!checkedAllowances[id]
+          const valueNum = Number(a.value)
+          const netBase = parseBase()
+          const computed = a.is_percent ? (netBase * (valueNum / 100)).toFixed(2) : valueNum.toFixed(2)
+
+          return (
+            <label key={id} htmlFor={`allow-${id}`} className="flex items-center gap-3 mb-1 cursor-pointer">
+              <input
+                id={`allow-${id}`}
+                type="checkbox"
+                checked={checked}
+                onChange={() => toggleAllowance(id)}
+                className="w-4 h-4"
+              />
+              <span className="flex-1">
+                {a.name} ({a.is_percent ? `${valueNum.toFixed(2)}%` : `${valueNum.toFixed(2)} PLN`})
+                {checked && (
+                  <span className="ml-4 text-gray-800">
+                    {' '} - {' '}kwota : <span className="font-semibold">{computed}</span> zł
+                  </span>
+                )}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+
+      <div>
+        <h3 className="font-semibold mb-2">Potrącenia (zaznacz, aby dodać)</h3>
+        {deductions.length === 0 && (
+          <div className="text-sm text-gray-600 mb-2">Brak zdefiniowanych potrąceń</div>
+        )}
+        {deductions.map(d => {
+          const id = String(d.id)
+          const checked = !!checkedDeductions[id]
+          const valueNum = Number(d.value)
+          const netBase = parseBase()
+          const computed = d.is_percent ? (netBase * (valueNum / 100)).toFixed(2) : valueNum.toFixed(2)
+
+          return (
+            <label key={id} htmlFor={`ded-${id}`} className="flex items-center gap-3 mb-1 cursor-pointer">
+              <input
+                id={`ded-${id}`}
+                type="checkbox"
+                checked={checked}
+                onChange={() => toggleDeduction(id)}
+                className="w-4 h-4"
+              />
+              <span className="flex-1">
+                {d.name} ({d.is_percent ? `${valueNum.toFixed(2)}%` : `${valueNum.toFixed(2)} PLN`})
+                {checked && (
+                  <span className="ml-4 text-gray-800">
+                    {' '} - {' '}kwota : <span className="font-semibold">{computed}</span> zł
+                  </span>
+                )}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+
+      <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
+        Oblicz
+      </button>
+    </form>
+  )
+}
