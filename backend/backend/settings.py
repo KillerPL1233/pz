@@ -33,16 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-<<<<<<< HEAD
-    'corsheaders',
-    'rest_framework',
     'zfss_app',
-]
-
-MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",
-=======
-
     # Third party
     'rest_framework',
     'corsheaders',
@@ -54,7 +45,6 @@ MIDDLEWARE = [
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # z prawego pliku – musi być pierwsze!
->>>>>>> a8a225c8038e51ca1d2b4d93abb2ce63fda48182
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
