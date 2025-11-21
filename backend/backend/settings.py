@@ -33,7 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'zfss_app',
+    
     # Third party
     'rest_framework',
     'corsheaders',
@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     # Custom apps
     'documents',
     'notifications',
+    'zfss_app',
 ]
 
 MIDDLEWARE = [
