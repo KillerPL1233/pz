@@ -20,6 +20,10 @@ urlpatterns = [
 
     # Urgent Notifications API
     path('api/urgent-messages/', UrgentMessageListView.as_view(), name='urgent-messages'),
+    path('api/', include('zfss_app.urls')),
+
+    # Payroll API
+    path('api/payroll/', include('payroll.urls')),
 ]
 
 if settings.DEBUG:
