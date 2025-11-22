@@ -82,20 +82,20 @@ doc.text(`Data: ${formattedDate}`, 10, 30);
   }
 
   return (
-    <div className="border p-4 rounded mt-4 bg-white shadow-sm">
+    <div className="border p-4 rounded mt-4 bg-white shadow-sm text-black">
       <h2 className="text-xl font-semibold mb-2">Wynik</h2>
       <p><strong>Brutto:</strong> {payslip.gross}</p>
       <p><strong>Netto:</strong> {payslip.net}</p>
 
-      <h3 className="mt-3 font-medium">Dodatki</h3>
-      <ul className="list-disc ml-6">
+      <h3 className="mt-3 font-medium text-black">Dodatki</h3>
+      <ul className="list-disc ml-6 text-black">
         {Object.entries(payslip.allowances ?? {}).map(([k, v]) => (
           <li key={k}>{k}: {v}</li>
         ))}
       </ul>
 
-      <h3 className="mt-3 font-medium">Potrącenia</h3>
-      <ul className="list-disc ml-6">
+      <h3 className="mt-3 font-medium text-black">Potrącenia</h3>
+      <ul className="list-disc ml-6 text-black">
         {Object.entries(payslip.deductions ?? {}).map(([k, v]) => (
           <li key={k}>{k}: {v}</li>
         ))}

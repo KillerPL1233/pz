@@ -119,7 +119,7 @@ export default function SalaryForm({ allowances, deductions, onResult }: Props) 
   return (
     <form onSubmit={handleCalculate} className="mb-6 space-y-4">
       <div>
-        <label className="block mb-1">Podstawa netto (PLN)</label>
+        <label className="block mb-1">Podstawa brutto (PLN)</label>
         <input
           value={base}
           onChange={e => setBase(e.target.value)}
