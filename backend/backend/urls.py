@@ -5,7 +5,6 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-
 from notifications.views import UrgentMessageListView
 
 urlpatterns = [
@@ -18,6 +17,7 @@ urlpatterns = [
     path('api/', include('zfss_app.urls')),
     path("message-categories/", include("message_categories.urls")),
     path('api/payroll/', include('payroll.urls')),
+    path("api/odn/", include('institutions.urls')),
 ]
 
 if settings.DEBUG:
