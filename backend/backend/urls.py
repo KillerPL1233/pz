@@ -16,8 +16,6 @@ urlpatterns = [
     path('api/urgent-messages/', UrgentMessageListView.as_view(), name='urgent-messages'),
     path('api/', include('zfss_app.urls')),
     path('api/payroll/', include('payroll.urls')),
-
-    #instytution API
     path("api/odn/", include('institutions.urls')),
 ]
 
