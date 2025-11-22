@@ -37,11 +37,12 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'corsheaders',
-    'events',
+    
 
     # Custom apps
     'documents',
     'notifications',
+    'events'
 ]
 
 MIDDLEWARE = [
