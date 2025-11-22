@@ -42,7 +42,10 @@ INSTALLED_APPS = [
     'documents',
     'notifications',
     'zfss_app',
-    'payroll'
+    'payroll',
+
+    #institutions
+    'institutions',
 ]
 
 MIDDLEWARE = [
