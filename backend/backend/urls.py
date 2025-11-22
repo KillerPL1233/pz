@@ -6,7 +6,6 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from institutions.views import ODNListView
 from notifications.views import UrgentMessageListView
 
 urlpatterns = [
@@ -23,7 +22,7 @@ urlpatterns = [
     path('api/payroll/', include('payroll.urls')),
 
     #instytution API
-    path("api/odn/", ODNListView.as_view(), name="odn-list"),
+    path("api/odn/", include('institutions.urls')),
 ]
 
 if settings.DEBUG:
