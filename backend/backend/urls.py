@@ -1,7 +1,6 @@
 """
 URL configuration for backend project.
 """
-
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -14,12 +13,11 @@ urlpatterns = [
 
     # Documents API
     path('api/documents/', include('documents.urls')),
-
-    # Urgent Notifications API
+    path('api/events/', include('events.urls')),
     path('api/urgent-messages/', UrgentMessageListView.as_view(), name='urgent-messages'),
     path('api/', include('zfss_app.urls')),
     path("message-categories/", include("message_categories.urls")),
-
+    path('api/payroll/', include('payroll.urls')),
 ]
 
 if settings.DEBUG:
