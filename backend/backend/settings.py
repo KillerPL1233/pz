@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'documents',
     'notifications',
     'zfss_app',
+    "message_categories",
 ]
 
 MIDDLEWARE = [

@@ -22,7 +22,7 @@ export function UrgentNotifications() {
     useEffect(() => {
         const storedEnabled = localStorage.getItem('urgentNotificationsEnabled');
         const storedRead = localStorage.getItem('urgentNotificationsRead');
-
+// eslint-disable-next-line react-hooks/set-state-in-effect
         if (storedEnabled === 'false') setEnabled(false);
         if (storedRead) setReadIds(JSON.parse(storedRead));
     }, []);

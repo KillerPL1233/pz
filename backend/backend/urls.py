@@ -18,6 +18,8 @@ urlpatterns = [
     # Urgent Notifications API
     path('api/urgent-messages/', UrgentMessageListView.as_view(), name='urgent-messages'),
     path('api/', include('zfss_app.urls')),
+    path("message-categories/", include("message_categories.urls")),
+
 ]
 
 if settings.DEBUG:
