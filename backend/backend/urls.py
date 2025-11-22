@@ -1,7 +1,6 @@
 """
 URL configuration for backend project.
 """
-from events.views import EventListView
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -14,15 +13,9 @@ urlpatterns = [
 
     # Documents API
     path('api/documents/', include('documents.urls')),
-    
-    # Events API (dla kalendarza)
-    path('api/events/', EventListView.as_view(), name='events-list'),
-
-    # Urgent Notifications API
+    path('api/events/', include('events.urls')),
     path('api/urgent-messages/', UrgentMessageListView.as_view(), name='urgent-messages'),
     path('api/', include('zfss_app.urls')),
-
-    # Payroll API
     path('api/payroll/', include('payroll.urls')),
 ]
 
