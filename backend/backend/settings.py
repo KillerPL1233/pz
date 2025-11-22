@@ -33,19 +33,20 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
+
     # Third party
     'rest_framework',
     'corsheaders',
-    
 
     # Custom apps
     'documents',
     'notifications',
-    'events'
+    'events',
     'zfss_app',
-    'payroll'
+    "message_categories",
+    'payroll',
 ]
+
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # z prawego pliku – musi być pierwsze!
