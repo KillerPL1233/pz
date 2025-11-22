@@ -37,10 +37,12 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'corsheaders',
+    
 
     # Custom apps
     'documents',
     'notifications',
+    'events'
     'zfss_app',
     'payroll'
 ]
