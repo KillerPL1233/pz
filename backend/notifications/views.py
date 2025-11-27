@@ -1,6 +1,24 @@
 from rest_framework import generics, viewsets, permissions
 from .models import UrgentMessage, Communication
 from .serializers import UrgentMessageSerializer, CommunicationSerializer
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from xhtml2pdf import pisa
+
+
+def communication_pdf(request, pk):
+    comm = Communication.objects.get(id=pk)
+    html = render_to_string("pdf_communication.html", {"c": comm})
+
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="komunikat_{pk}.pdf"'
+
+    # Konwertujemy HTML do PDF
+    pisa_status = pisa.CreatePDF(html, dest=response)
+    if pisa_status.err:
+        return HttpResponse("Wystąpił błąd podczas generowania PDF", status=500)
+
+    return response
 
 class UrgentMessageListView(generics.ListAPIView):
     serializer_class = UrgentMessageSerializer
@@ -30,3 +48,4 @@ class CommunicationViewSet(viewsets.ModelViewSet):
             return qs.filter(status=status_param)
 
         return qs.filter(status="APPROVED")
+    
