@@ -18,6 +18,7 @@ urlpatterns = [
     path('api/', include('zfss_app.urls')),
     path("message-categories/", include("message_categories.urls")),
     path('api/payroll/', include('payroll.urls')),
+    path("api/", include("notifications.urls")),
 ]
 
 if settings.DEBUG:
