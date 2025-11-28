@@ -22,7 +22,9 @@ export default function CommunicationsHubPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/communications/`);
+        const res = await fetch(
+          `${API_BASE}/api/notifications/communications/`
+        );
         if (!res.ok) {
           throw new Error("Nie udało się pobrać komunikatów.");
         }

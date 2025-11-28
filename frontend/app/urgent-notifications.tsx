@@ -11,7 +11,7 @@ type UrgentMessage = {
     urgent: boolean;
 };
 
-const API_URL = 'http://127.0.0.1:8000/api/urgent-messages/';
+const API_URL = 'http://127.0.0.1:8000/api/notifications/urgent-messages/';
 
 export function UrgentNotifications() {
     const [messages, setMessages] = useState<UrgentMessage[]>([]);
