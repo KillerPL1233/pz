@@ -39,11 +39,13 @@ INSTALLED_APPS = [
     'zfss_app',
     "message_categories",
     'payroll',
+     'institutions',
+
 ]
 
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',  # z prawego pliku – musi być pierwsze!
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
