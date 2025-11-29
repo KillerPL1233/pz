@@ -24,6 +24,21 @@ class Event(models.Model):
     def __str__(self) -> str:
         return self.title
 
+
+class FeedMessage(models.Model):
+    title = models.CharField(max_length=500)
+    content = models.TextField()
+    source = models.CharField(max_length=200)
+    url = models.URLField(unique=True)
+    published_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-published_at"]
+
+    def __str__(self) -> str:
+        return self.title
+
 User = get_user_model()
 
 class Communication(models.Model):
@@ -60,3 +75,4 @@ class Communication(models.Model):
 
     def __str__(self) -> str:
         return self.title
+

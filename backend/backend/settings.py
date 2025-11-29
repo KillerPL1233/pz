@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'corsheaders',
-
+    'django_crontab',
     # Custom apps
     'documents',
     'notifications',
@@ -48,6 +48,8 @@ INSTALLED_APPS = [
      'institutions',
 
 ]
+
+
 
 
 MIDDLEWARE = [
@@ -138,3 +140,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Development-only CORS
 CORS_ALLOW_ALL_ORIGINS = True
+
+
+CRONJOBS = [
+    ("0 */6 * * *", "events.cron.fetch_all_sources"),
+]
+
+

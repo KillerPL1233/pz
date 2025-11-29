@@ -4,6 +4,10 @@ from rest_framework.generics import ListAPIView
 from .models import Event
 from .serializers import EventSerializer
 
+from rest_framework import viewsets, permissions
+from .models import FeedMessage
+from .serializers import FeedMessageSerializer
+
 
 class EventListView(ListAPIView):
     serializer_class = EventSerializer
@@ -25,3 +29,10 @@ class EventListView(ListAPIView):
                 qs = qs.filter(start__date__lte=d)
 
         return qs
+
+
+class FeedMessageViewSet(viewsets.ReadOnlyModelViewSet):
+    
+    queryset = FeedMessage.objects.all()
+    serializer_class = FeedMessageSerializer
+    permission_classes = [permissions.AllowAny]  
