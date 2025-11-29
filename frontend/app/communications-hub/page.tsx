@@ -1,99 +1,172 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { FiExternalLink, FiFileText } from "react-icons/fi";
 import { FilterPanel } from "./components/FilterPanel";
 import { UrgentPanel } from "./components/UrgentPanel";
 
+const API_BASE = "http://127.0.0.1:8000";
+
+type Communication = {
+  id: number;
+  title: string;
+  content: string;
+  tags: string;
+  source: string; // uwaga: teraz source jest string, pasuje do filtrów
+  source_url: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  created_at: string;
+};
+
 export default function CommunicationsHubPage() {
-    const [filters, setFilters] = useState({
-        sources: { mein: false, ko: false, jst: false },
-        tags: { finanse: false, kadry: false, programy: false, rekrutacja: false }
-    });
+  const [items, setItems] = useState<Communication[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    const urgentItems = [
-        { id: 1, title: "Nowe wytyczne dotyczące finansowania szkół", date: "18.11.2025" },
-        { id: 2, title: "Zmiany w programie nauczania od 01.12.2025", date: "17.11.2025" },
-        { id: 3, title: "Termin składania sprawozdań został skrócony", date: "16.11.2025" }
-    ];
+  const [filters, setFilters] = useState({
+    sources: { mein: false, ko: false, jst: false },
+    tags: { finanse: false, kadry: false, programy: false, rekrutacja: false },
+  });
 
-    const allMessages = [
-        {
-            id: 1,
-            title: "Procedury finansowe na rok 2026",
-            source: "mein",
-            tags: ["finanse"]
-        },
-        {
-            id: 2,
-            title: "Zmiany kadrowe w placówkach",
-            source: "ko",
-            tags: ["kadry"]
-        },
-        {
-            id: 3,
-            title: "Nowe programy nauczania",
-            source: "jst",
-            tags: ["programy"]
-        },
-        {
-            id: 4,
-            title: "Rekrutacja nauczycieli",
-            source: "mein",
-            tags: ["rekrutacja"]
-        },
-        {
-            id: 5,
-            title: "Aktualizacja budżetów JST",
-            source: "jst",
-            tags: ["finanse"]
-        }
-    ];
+  const urgentItems = [
+    { id: 1, title: "Nowe wytyczne dotyczące finansowania szkół", date: "18.11.2025" },
+    { id: 2, title: "Zmiany w programie nauczania od 01.12.2025", date: "17.11.2025" },
+    { id: 3, title: "Termin składania sprawozdań został skrócony", date: "16.11.2025" },
+  ];
 
-    const activeSources = Object.entries(filters.sources)
-        .filter(([_, v]) => v)
-        .map(([k]) => k);
+  // Pobieranie komunikatów z backendu
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/notifications/communications/`);
+        if (!res.ok) throw new Error("Nie udało się pobrać komunikatów.");
+        const data: Communication[] = await res.json();
+        // filtrujemy tylko zatwierdzone komunikaty
+        setItems(data.filter((i) => i.status === "APPROVED"));
+      } catch (err: any) {
+        setError(err.message ?? "Wystąpił błąd.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
 
-    const activeTags = Object.entries(filters.tags)
-        .filter(([_, v]) => v)
-        .map(([k]) => k);
+  // Filtry
+  const activeSources = Object.entries(filters.sources)
+    .filter(([_, v]) => v)
+    .map(([k]) => k);
 
-    const filteredMessages = allMessages.filter((msg) => {
-        const sourceMatch =
-            activeSources.length === 0 || activeSources.includes(msg.source);
+  const activeTags = Object.entries(filters.tags)
+    .filter(([_, v]) => v)
+    .map(([k]) => k);
 
-        const tagMatch =
-            activeTags.length === 0 || msg.tags.some((t) => activeTags.includes(t));
+  const filteredItems = items.filter((item) => {
+    const sourceMatch = activeSources.length === 0 || activeSources.includes(item.source);
+    const tagMatch =
+      activeTags.length === 0 ||
+      item.tags.split(",").some((t) => activeTags.includes(t.trim()));
+    return sourceMatch && tagMatch;
+  });
 
-        return sourceMatch && tagMatch;
-    });
-
+  if (loading) {
     return (
-        <div className="flex gap-6">
-            <FilterPanel onFilterChange={(f: any) => setFilters(f)} />
-
-            <div className="flex-1 space-y-2">
-                <p className="font-medium">Lista komunikatów ({filteredMessages.length})</p>
-
-                {filteredMessages.map((msg) => (
-                    <div
-                        key={msg.id}
-                        className="p-4 bg-white border border-[#F4F4F6] rounded-lg shadow-sm text-sm"
-                    >
-                        <p className="text-[#0C2D48] font-medium">{msg.title}</p>
-                        <p className="text-xs text-[#2E2E35] opacity-60">
-                            Źródło: {msg.source.toUpperCase()} • Tagi: {msg.tags.join(", ")}
-                        </p>
-                    </div>
-                ))}
-
-                {filteredMessages.length === 0 && (
-                    <p className="text-sm text-[#2E2E35] opacity-60">Brak wyników filtrowania.</p>
-                )}
-            </div>
-
-            <div className="w-80">
-                <UrgentPanel items={urgentItems} />
-            </div>
-        </div>
+      <main className="max-w-6xl mx-auto p-6">
+        <p>Ładowanie komunikatów...</p>
+      </main>
     );
+  }
+
+  if (error) {
+    return (
+      <main className="max-w-6xl mx-auto p-6">
+        <p className="text-red-600 text-sm">{error}</p>
+      </main>
+    );
+  }
+
+  return (
+    <div className="flex gap-6 max-w-6xl mx-auto p-6">
+      {/* Lewa kolumna - panel filtrów */}
+      <FilterPanel onFilterChange={(f: any) => setFilters(f)} />
+
+      {/* Środkowa kolumna - lista komunikatów */}
+      <div className="flex-1 space-y-4">
+        <h1 className="text-2xl font-bold mb-4">Hub komunikatów</h1>
+
+        {filteredItems.length === 0 && (
+          <p className="text-sm text-gray-500">
+            Brak zatwierdzonych komunikatów do wyświetlenia.
+          </p>
+        )}
+
+        <ul className="space-y-3">
+          {filteredItems.map((item) => (
+            <li
+              key={item.id}
+              className="border rounded p-4 bg-white shadow-sm space-y-1"
+            >
+              <div className="flex justify-between items-center">
+                <h2 className="font-semibold text-black">{item.title}</h2>
+                <span className="text-xs text-gray-500">
+                  {new Date(item.created_at).toLocaleDateString("pl-PL", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </span>
+              </div>
+
+              <p className="text-sm text-gray-800 whitespace-pre-wrap">
+                {item.content}
+              </p>
+
+              <div className="flex flex-wrap gap-2 mt-2 text-xs">
+                {item.tags &&
+                  item.tags
+                    .split(",")
+                    .map((tag) => tag.trim())
+                    .filter(Boolean)
+                    .map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+              </div>
+
+              <div className="flex justify-end space-x-4 mt-2">
+                <a
+                  href={item.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Zobacz źródło"
+                  className="text-gray-800 hover:text-gray-500 cursor-pointer transition-colors duration-200"
+                >
+                  <FiExternalLink size={18} />
+                </a>
+
+                <a
+                  href={`${API_BASE}/api/notifications/communications/${item.id}/pdf/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Pobierz PDF"
+                  className="text-gray-800 hover:text-gray-500 cursor-pointer transition-colors duration-200"
+                >
+                  <FiFileText size={18} />
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Prawa kolumna - panel pilne */}
+      <div className="w-80">
+        <UrgentPanel items={urgentItems} />
+      </div>
+    </div>
+  );
 }
