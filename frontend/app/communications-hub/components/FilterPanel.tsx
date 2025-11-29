@@ -3,7 +3,7 @@
 import { Filter, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 
-export function FilterPanel() {
+export function FilterPanel({ onFilterChange }: { onFilterChange: (filters: any) => void }) {
     const [expandedSources, setExpandedSources] = useState(true);
     const [expandedTags, setExpandedTags] = useState(true);
 
@@ -20,9 +20,24 @@ export function FilterPanel() {
         rekrutacja: false,
     });
 
+    const applyFilters = () => {
+        onFilterChange({
+            sources,
+            tags
+        });
+    };
+
     const clearFilters = () => {
-        setSources({ mein: false, ko: false, jst: false });
-        setTags({ finanse: false, kadry: false, programy: false, rekrutacja: false });
+        const clearedSources = { mein: false, ko: false, jst: false };
+        const clearedTags = { finanse: false, kadry: false, programy: false, rekrutacja: false };
+
+        setSources(clearedSources);
+        setTags(clearedTags);
+
+        onFilterChange({
+            sources: clearedSources,
+            tags: clearedTags
+        });
     };
 
     return (
@@ -52,7 +67,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={sources.mein}
                                 onChange={(e) => setSources((p) => ({ ...p, mein: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">MEiN</span>
                         </label>
@@ -62,7 +77,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={sources.ko}
                                 onChange={(e) => setSources((p) => ({ ...p, ko: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">Kuratorium Oświaty</span>
                         </label>
@@ -72,7 +87,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={sources.jst}
                                 onChange={(e) => setSources((p) => ({ ...p, jst: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">JST</span>
                         </label>
@@ -100,7 +115,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={tags.finanse}
                                 onChange={(e) => setTags((p) => ({ ...p, finanse: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">Finanse</span>
                         </label>
@@ -110,7 +125,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={tags.kadry}
                                 onChange={(e) => setTags((p) => ({ ...p, kadry: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">Kadry</span>
                         </label>
@@ -120,7 +135,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={tags.programy}
                                 onChange={(e) => setTags((p) => ({ ...p, programy: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">Programy nauczania</span>
                         </label>
@@ -130,7 +145,7 @@ export function FilterPanel() {
                                 type="checkbox"
                                 checked={tags.rekrutacja}
                                 onChange={(e) => setTags((p) => ({ ...p, rekrutacja: e.target.checked }))}
-                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48] focus:ring-[#0C2D48]"
+                                className="w-4 h-4 rounded border-[#F4F4F6] text-[#0C2D48]"
                             />
                             <span className="text-[#2E2E35]">Rekrutacja</span>
                         </label>
@@ -139,7 +154,10 @@ export function FilterPanel() {
             </div>
 
             <div className="p-4 border-t border-[#F4F4F6] flex gap-2">
-                <button className="flex-1 px-4 py-2 bg-[#0C2D48] text-white rounded-lg hover:bg-[#0a2438] transition-colors">
+                <button
+                    onClick={applyFilters}
+                    className="flex-1 px-4 py-2 bg-[#0C2D48] text-white rounded-lg hover:bg-[#0a2438] transition-colors"
+                >
                     Zastosuj
                 </button>
 
