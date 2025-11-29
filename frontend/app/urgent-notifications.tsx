@@ -10,6 +10,9 @@ type UrgentMessage = {
   urgent: boolean;
 };
 
+<<<<<<< HEAD
+const API_URL = 'http://127.0.0.1:8000/api/notifications/urgent-messages/';
+=======
 const TAGS = ['prawo', 'kadry', 'konkursy'];
 
 // Przykładowe wiadomości statyczne
@@ -18,6 +21,7 @@ const MESSAGES: UrgentMessage[] = [
   { id: 2, title: 'Konkurs matematyczny', body: 'Zapisy do konkursu do piątku', urgent: true },
   { id: 3, title: 'Zmiana planu lekcji', body: 'Lekcja chemii przesunięta na 10:00', urgent: true },
 ];
+>>>>>>> origin/main
 
 export function UrgentNotifications() {
   const [messages, setMessages] = useState<UrgentMessage[]>([]);
