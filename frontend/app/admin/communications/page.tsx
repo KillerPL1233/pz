@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
+import { FiExternalLink, FiFileText } from "react-icons/fi"
 const API_BASE = "http://127.0.0.1:8000";
 
 type Communication = {
@@ -103,14 +103,31 @@ export default function CommunicationsHubPage() {
                   ))}
             </div>
 
-            <a
-              href={item.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-2 text-xs text-blue-600 underline"
-            >
-              Zobacz źródło
-            </a>
+            
+          <div className="flex justify-end space-x-4">
+
+                  <a
+                    href={item.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Zobacz źródło"
+                    className="text-gray-800 hover:text-gray-500 cursor-pointer transition-colors duration-200"
+                  >
+                    <FiExternalLink size={18} />
+                  </a>
+
+
+                  <a
+                    href={`http://127.0.0.1:8000/api/communications/${item.id}/pdf/`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Pobierz PDF"
+                    className="text-gray-800 hover:text-gray-500 cursor-pointer transition-colors duration-200"
+                  >
+                    <FiFileText size={18} />
+                  </a>
+</div>
+
           </li>
         ))}
       </ul>
