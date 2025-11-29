@@ -18,11 +18,11 @@ urlpatterns = [
     path("message-categories/", include("message_categories.urls")),
     path('api/payroll/', include('payroll.urls')),
     path("api/odn/", include('institutions.urls')),
-<<<<<<< HEAD
+
     path("api/events/rss/", include("events.api_urls")),
-=======
+
     path("api/notifications/", include("notifications.urls")),
->>>>>>> 0fa88d98fd4466db81d128fdcbd02a70c5b8f46e
+
 
 ]
 
