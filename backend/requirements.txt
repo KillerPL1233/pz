@@ -2,3 +2,4 @@ django==5.2.7
 djangorestframework==3.16.1
 django-cors-headers==4.9.0
 dotenv==0.9.9
+xhtml2pdf==0.2.7
