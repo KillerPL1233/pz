@@ -18,6 +18,8 @@ urlpatterns = [
     path("message-categories/", include("message_categories.urls")),
     path('api/payroll/', include('payroll.urls')),
     path("api/odn/", include('institutions.urls')),
+    path("api/events/rss/", include("events.api_urls")),
+
 ]
 
 if settings.DEBUG:
