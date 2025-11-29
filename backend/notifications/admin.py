@@ -1,4 +1,6 @@
 from django.contrib import admin
+from .models import UrgentMessage, Communication
+
 from django.utils import timezone
 
 from .models import BoardCommunication
@@ -14,6 +16,16 @@ class BoardCommunicationAdmin(admin.ModelAdmin):
 
     actions = ("pin_notices", "unpin_notices")
 
+@admin.register(UrgentMessage)
+class UrgentMessageAdmin(admin.ModelAdmin):
+    list_display = ("title", "urgent", "created_at")
+
+
+@admin.register(Communication)
+class CommunicationAdmin(admin.ModelAdmin):
+    list_display = ("title", "status", "created_at", "created_by")
+    list_filter = ("status",)
+    search_fields = ("title", "content", "tags")
     def pin_notices(self, request, queryset):
         count = 0
         for comm in queryset:

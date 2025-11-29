@@ -20,6 +20,12 @@ urlpatterns = [
     path('api/payroll/', include('payroll.urls')),
     path("api/", include("notifications.urls")),
     path("api/odn/", include('institutions.urls')),
+
+    path("api/events/rss/", include("events.api_urls")),
+
+    path("api/notifications/", include("notifications.urls")),
+
+
 ]
 
 if settings.DEBUG:
