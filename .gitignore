@@ -7,8 +7,6 @@ __pycache__/
 *.pot
 
 # Django project files
-backend/db.sqlite3
-backend/media/
 backend/staticfiles/
 backend/__pycache__/
 
