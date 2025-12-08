@@ -1,6 +1,7 @@
 from rest_framework import viewsets, status
+from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .models import AllowanceType, DeductionRule, Payslip
+from .models import AllowanceType, DeductionRule, Payslip, OvertimeRate
 from .serializers import AllowanceTypeSerializer, DeductionRuleSerializer, PayslipSerializer
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -121,3 +122,29 @@ class OvertimeRequestViewSet(viewsets.ModelViewSet):
         base_hourly = request.data.get('base_hourly', None)
         obj.approve(request.user, base_hourly=base_hourly)
         return Response(self.get_serializer(obj).data)
+
+@api_view(['POST'])
+def calculate_overtime_value(request):
+    """
+    Oblicza wartość nadgodzin na podstawie:
+    - rate_id (stawka)
+    - hours (liczba godzin)
+    """
+    try:
+        rate_id = request.data.get('rate_id')
+        hours = request.data.get('hours')
+
+        if rate_id is None or hours is None:
+            return Response({"error": "Brak wymaganych danych"}, status=400)
+
+        rate = OvertimeRate.objects.get(id=rate_id)
+
+        # Wyliczenie wartości
+        value = float(hours) * float(rate.multiplier) * float(rate.base_amount)
+
+        return Response({"value": round(value, 2)})
+    
+    except OvertimeRate.DoesNotExist:
+        return Response({"error": "Stawka nie istnieje"}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+        return Response({"error": str(e)}, status=500)
