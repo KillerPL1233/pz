@@ -37,3 +37,53 @@ class Payslip(models.Model):
 
     def __str__(self):
         return f"Payslip #{self.id} — {self.user} — {self.created_at.date()}"
+
+
+# --- Overtime models added by assistant ---
+
+from django.conf import settings
+from django.utils import timezone
+from decimal import Decimal, ROUND_HALF_UP
+
+class OvertimeRate(models.Model):
+    name = models.CharField(max_length=128)
+    multiplier = models.DecimalField(max_digits=6, decimal_places=2, default=1.0)
+    base_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+class OvertimeRequest(models.Model):
+    STATUS_CHOICES = (('draft','Draft'),('pending','Pending'),('approved','Approved'),('rejected','Rejected'),)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='overtime_requests')
+    hours = models.DecimalField(max_digits=6, decimal_places=2)
+    rate_type = models.ForeignKey(OvertimeRate, on_delete=models.SET_NULL, null=True, blank=True)
+    gross_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    net_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default='draft')
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='approved_overtimes')
+    approved_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def calculate_amounts(self, base_hourly=None):
+        # determine hourly rate
+        if self.rate_type and self.rate_type.base_amount:
+            hourly = Decimal(self.rate_type.base_amount)
+        elif base_hourly is not None:
+            hourly = Decimal(base_hourly) * Decimal(self.rate_type.multiplier if self.rate_type else 1)
+        else:
+            hourly = Decimal('0')
+        gross = (Decimal(self.hours) * hourly).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        net = gross  # placeholder: apply tax rules if needed
+        return {'gross': gross, 'net': net}
+
+    def approve(self, approver, base_hourly=None):
+        amounts = self.calculate_amounts(base_hourly=base_hourly)
+        self.gross_amount = amounts['gross']
+        self.net_amount = amounts['net']
+        self.status = 'approved'
+        self.approved_by = approver
+        self.approved_at = timezone.now()
+        self.save()

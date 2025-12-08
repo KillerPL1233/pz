@@ -200,6 +200,17 @@ export default function SalaryForm({ allowances, deductions, onResult }: Props) 
         })}
       </div>
 
+      <div className="mb-4">
+        <label className="block mb-1">Nadgodziny (h)</label>
+        <input type="number" step="0.25" value={overtimeHours} onChange={e=>setOvertimeHours(e.target.value?parseFloat(e.target.value):'')} className="border p-2 rounded w-full" />
+      </div>
+      <div className="mb-4">
+        <label className="block mb-1">Typ nadgodzin</label>
+        <select value={overtimeRateId} onChange={e=>setOvertimeRateId(e.target.value)} className="border p-2 rounded w-full">
+          <option value=''>-- brak --</option>
+          {overtimeRates.map(r=> <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select>
+      </div>
       <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
         Oblicz
       </button>
