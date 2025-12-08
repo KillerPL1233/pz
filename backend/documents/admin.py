@@ -1,18 +1,31 @@
-# document/admin.py
+# documents/admin.py
 from django.contrib import admin
-from .models import Document
+from django.utils.html import format_html
+
+from .models import Document, Category
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug")
+    search_fields = ("name",)
+    prepopulated_fields = {"slug": ("name",)}
+
 
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
-    list_display = ('title', 'created_at', 'file_link')
-    list_filter = ('created_at',)
-    search_fields = ('title', 'content')
-    ordering = ('-created_at',)
+    list_display = ("title", "category", "created_at", "file_link")
+    list_filter = ("category", "created_at", "status", "is_new", "is_updated")
+    search_fields = ("title", "content", "source", "number")
+    ordering = ("-created_at",)
+    readonly_fields = ("slug",)
 
     def file_link(self, obj):
         if obj.file:
-            return f'<a href="{obj.file.url}" target="_blank">Pobierz</a>'
-        return '-'
-    file_link.allow_tags = True
-    file_link.short_description = 'Plik'
+            return format_html(
+                '<a href="{}" target="_blank">Pobierz</a>',
+                obj.file.url,
+            )
+        return "-"
 
+    file_link.short_description = "Plik"

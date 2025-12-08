@@ -1,45 +1,261 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft, Star, Download, GitCompare } from "lucide-react";
+// jeśli masz taki komponent, możesz go odkomentować
+// import { FilterPanelKB } from "../../components/ui/FilterPanelKB";
+
+const API_BASE = "http://127.0.0.1:8000";
+
+type CategoryFromApi = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+};
+
+type DocumentFromApi = {
+  id: number;
+  title: string;
+  slug: string;
+  category: string | null;
+  short_description: string;
+  source: string;
+  version: string;
+  effective_date: string | null;
+  number: string;
+  status: string;
+  is_new: boolean;
+  is_updated: boolean;
+  file: string | null;
+  created_at: string;
+};
+
+type UIDocument = {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  source: string;
+  version: string;
+  date: string;
+  regulation: string;
+};
+
+const categoryTitles: Record<string, string> = {
+  "podstawa-programowa": "Podstawa programowa",
+  "akty-prawne": "Akty prawne",
+  "wzory-dokumentow": "Wzory dokumentów",
+  procedury: "Procedury",
+  "awans-zawodowy": "Awans zawodowy",
+  "materialy-szkolenia": "Materiały i szkolenia",
+};
 
 export default function DocumentsPage() {
-  const [documents, setDocuments] = useState([]);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+
+  const category = searchParams.get("category") as string | null;
+
+  const [categories, setCategories] = useState<CategoryFromApi[]>([]);
+  const [docs, setDocs] = useState<UIDocument[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadDocs() {
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+
       try {
-        const res = await fetch('http://localhost:8000/api/documents/all/');
-        const data = await res.json();
-        setDocuments(data);
-      } catch (err) {
-        console.error('Error fetching documents:', err);
+        if (!category) {
+       
+          const res = await fetch(`${API_BASE}/api/documents/categories/`);
+          if (!res.ok) throw new Error("Nie udało się pobrać kategorii.");
+          const data: CategoryFromApi[] = await res.json();
+          setCategories(data);
+          setDocs([]);
+        } else {
+      
+          const res = await fetch(
+            `${API_BASE}/api/documents/all/?category=${encodeURIComponent(
+              category
+            )}`
+          );
+          if (!res.ok) throw new Error("Nie udało się pobrać dokumentów.");
+          const data: DocumentFromApi[] = await res.json();
+
+          const mapped: UIDocument[] = data.map((d) => {
+            const tags: string[] = [];
+
+            if (d.is_new) tags.push("Nowe");
+            if (d.is_updated) tags.push("Zaktualizowano");
+            if (d.status) {
+              if (d.status.toLowerCase().includes("archiw")) tags.push("Archiwalne");
+              else tags.push("Aktualne");
+            }
+
+            return {
+              id: d.id,
+              slug: d.slug,
+              title: d.title,
+              description: d.short_description || "",
+              tags,
+              source: d.source || "",
+              version: d.version || "",
+              date: d.effective_date || "",
+              regulation: d.number || "",
+            };
+          });
+
+          setDocs(mapped);
+          setCategories([]);
+        }
+      } catch (err: any) {
+        setError(err.message ?? "Wystąpił błąd.");
       } finally {
         setLoading(false);
       }
-    }
-    loadDocs();
-  }, []);
+    };
 
-  if (loading) return <p className="p-4 text-lg">Ładowanie dokumentów...</p>;
+    load();
+  }, [category]);
+
+  const handleCategoryClick = (slug: string) => {
+    router.push(`/dokumenty?category=${slug}`);
+  };
+
+  const handleBackFromDocuments = () => {
+    router.push("/dokumenty"); // powrót do listy kategorii
+  };
+
+  const handleDocumentSelect = (slug: string) => {
+    router.push(`/dokumenty/${slug}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="p-8">
+        <p>Ładowanie...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-8">
+        <p className="text-red-600 text-sm">{error}</p>
+      </div>
+    );
+  }
+  if (!category) {
+    return (
+      <div className="p-8">
+      
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => handleCategoryClick(cat.slug)}
+              className="bg-white rounded-lg border border-[#F4F4F6] p-6 text-left hover:shadow-md transition-all"
+            >
+              <h2 className="text-[#0C2D48] font-semibold mb-2">{cat.name}</h2>
+              <p className="text-sm text-[#2E2E35] opacity-70">
+                {cat.description || " "}
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
 
   return (
-    <div className="p-8 max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">Lista dokumentów</h1>
+    <div className="p-8">
+      <div className="flex gap-6">
+       
+     
+        <div className="flex-1">
+     
+          <button
+            onClick={handleBackFromDocuments}
+            className="flex items-center gap-2 text-[#0C2D48] hover:underline mb-6"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Powrót do kategorii</span>
+          </button>
 
-      <ul className="space-y-4">
-        {documents.map((doc: any) => (
-          <li key={doc.slug} className="p-4 border rounded-xl hover:bg-gray-50 transition">
-            <Link href={`/dokumenty/${doc.slug}`} className="text-xl font-semibold hover:underline">
-              {doc.title}
-            </Link>
-            <p className="text-sm text-gray-600 mt-1">
-              Obowiązuje od: {new Date(doc.created_at).toLocaleDateString('pl-PL')}
+    
+          <div className="mb-6">
+            <h2 className="text-[#0C2D48] mb-2">
+              {categoryTitles[category] || "Kategoria"}
+            </h2>
+            <p className="text-[#2E2E35] opacity-70">
+              Znaleziono {docs.length} dokumentów
             </p>
-          </li>
-        ))}
-      </ul>
+          </div>
+
+          
+          <div className="space-y-4">
+            {docs.map((doc) => (
+              <div
+                key={doc.id}
+                className="bg-white rounded-lg border border-[#F4F4F6] p-6 hover:shadow-md transition-all"
+              >
+             
+                <div className="mb-3">
+                  <button
+                    onClick={() => handleDocumentSelect(doc.slug)}
+                    className="text-[#0C2D48] hover:underline mb-2"
+                  >
+                    <h3>{doc.title}</h3>
+                  </button>
+                  <p className="text-[#2E2E35] opacity-70 text-sm">
+                    {doc.description}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {doc.tags.map((tag, index) => {
+                    const isNew = tag === "Nowe";
+                    const isArchive = tag === "Archiwalne";
+                    const isUpdated = tag === "Zaktualizowano";
+
+                    return (
+                      <span
+                        key={index}
+                        className={`px-2 py-1 rounded text-sm ${
+                          isNew
+                            ? "bg-green-100 text-green-800"
+                            : isArchive
+                            ? "bg-gray-100 text-gray-600"
+                            : isUpdated
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-[#F4F4F6] text-[#2E2E35]"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-4 mb-4 text-sm text-[#2E2E35] opacity-60">
+                  <span>Źródło: {doc.source || "-"}</span>
+                  <span>•</span>
+                  <span>Wersja: {doc.version || "-"}</span>
+                  <span>•</span>
+                  <span>Data: {doc.date || "-"}</span>
+                  <span>•</span>
+                  <span>Nr: {doc.regulation || "-"}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
