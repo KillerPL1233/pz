@@ -24,7 +24,7 @@ urlpatterns = [
     path("api/events/rss/", include("events.api_urls")),
 
     path("api/notifications/", include("notifications.urls")),
-
+    path('api/alerts/', include('alerts.urls')),
 
 ]
 

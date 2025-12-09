@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     "message_categories",
     'payroll',
      'institutions',
-
+    'alerts',
 ]
 
 
