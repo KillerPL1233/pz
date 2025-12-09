@@ -11,23 +11,44 @@ export function AlertDropdown() {
     const [loading, setLoading] = useState(false);
 
     const toggle = async () => {
-        setOpen(!open);
+        const nextOpen = !open;
+        setOpen(nextOpen);
 
-        if (!open) {
-            setLoading(true);
-            try {
-                const res = await fetch("http://127.0.0.1:8000/api/alerts/", {
-                    credentials: "include",
-                });
-                const data = await res.json();
-                setAlerts(data);
-            } catch (e) {}
-            setLoading(false);
+        if (!nextOpen) {
+            return;
         }
+
+        setLoading(true);
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/alerts/", {
+                credentials: "include",
+            });
+
+            const text = await res.text();
+            console.log("Alerts response status:", res.status);
+            console.log("Alerts response raw:", text);
+
+            let data: any = [];
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                data = [];
+            }
+
+            if (Array.isArray(data)) {
+                setAlerts(data);
+            } else {
+                setAlerts([]);
+            }
+        } catch (e) {
+            console.error("Error loading alerts", e);
+            setAlerts([]);
+        }
+        setLoading(false);
     };
 
     return (
-        <div className="relative">
+        <div className="relative z-[9999]">
             <button
                 onClick={toggle}
                 className="relative p-2 hover:bg-[#F4F4F6] rounded-lg transition-colors"
