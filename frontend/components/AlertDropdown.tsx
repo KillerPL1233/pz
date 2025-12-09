@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 import { cn } from "./ui/utils";
@@ -10,42 +10,33 @@ export function AlertDropdown() {
     const [alerts, setAlerts] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const toggle = async () => {
-        const nextOpen = !open;
-        setOpen(nextOpen);
-
-        if (!nextOpen) {
-            return;
-        }
-
-        setLoading(true);
+    const loadAlerts = async () => {
         try {
             const res = await fetch("http://127.0.0.1:8000/api/alerts/", {
                 credentials: "include",
             });
-
-            const text = await res.text();
-            console.log("Alerts response status:", res.status);
-            console.log("Alerts response raw:", text);
-
-            let data: any = [];
-            try {
-                data = JSON.parse(text);
-            } catch (e) {
-                data = [];
-            }
-
+            const data = await res.json();
             if (Array.isArray(data)) {
                 setAlerts(data);
-            } else {
-                setAlerts([]);
             }
-        } catch (e) {
-            console.error("Error loading alerts", e);
-            setAlerts([]);
-        }
-        setLoading(false);
+        } catch (e) {}
     };
+
+    const toggle = async () => {
+        const nextOpen = !open;
+        setOpen(nextOpen);
+        if (nextOpen) {
+            setLoading(true);
+            await loadAlerts();
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadAlerts();
+        const interval = setInterval(loadAlerts, 10000);
+        return () => clearInterval(interval);
+    }, []);
 
     return (
         <div className="relative z-[9999]">
@@ -54,7 +45,6 @@ export function AlertDropdown() {
                 className="relative p-2 hover:bg-[#F4F4F6] rounded-lg transition-colors"
             >
                 <Bell className="w-6 h-6 text-[#2E2E35]" />
-
                 {alerts.length > 0 && (
                     <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                 )}
@@ -72,14 +62,10 @@ export function AlertDropdown() {
                         Nowe powiadomienia
                     </h3>
 
-                    {loading && (
-                        <div className="text-sm text-gray-500">Ładowanie…</div>
-                    )}
+                    {loading && <div className="text-sm text-gray-500">Ładowanie…</div>}
 
                     {!loading && alerts.length === 0 && (
-                        <div className="text-sm text-gray-500">
-                            Brak nowych powiadomień
-                        </div>
+                        <div className="text-sm text-gray-500">Brak nowych powiadomień</div>
                     )}
 
                     <div className="space-y-3">
