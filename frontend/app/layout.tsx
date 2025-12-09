@@ -17,32 +17,33 @@ const geistMono = Geist_Mono({
 
 
 export default function RootLayout({
-                                       children,
-                                   }: Readonly<{
-    children: React.ReactNode;
+  children,
+}: Readonly<{
+  children: React.ReactNode;
 }>) {
-    return (
-        <html lang="pl">
-        <body
-            className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
-            <div className="flex h-screen bg-[#F4F4F6]">
-      {/* Sidebar */}
-      <Sidebar />
+  return (
+    <html lang="pl">
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        <div className="flex h-screen bg-[#F4F4F6]">
+          {/* Sidebar */}
+          <Sidebar />
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <Header />
-          <div className="p-4">
-        {children}
-          </div>
-                  <div className="flex-1 overflow-y-auto">
+          {/* Main Content */}
+          <div className="flex-1 flex flex-col">
+            {/* Header */}
+            <Header />
 
-      </div>
+            {/* TYLKO TO SIĘ SCROLLUJE */}
+            <div className="flex-1 overflow-y-auto">
+              <div className="p-4">
+                {children}
               </div>
-    </div>
-        </body>
-        </html>
-    );
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>
+  );
 }
