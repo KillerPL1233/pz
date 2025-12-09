@@ -7,10 +7,10 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'slug', 'description']
 
 class DocumentSerializer(serializers.ModelSerializer):
+    is_favorite = serializers.BooleanField(read_only=True)
     class Meta:
         model = Document
-        fields =  ['id', 'title', 'slug', 'category', 'short_description', 'source', 'version', 'effective_date', 'number', 'status', 'is_new', 'is_updated', 'file', 'created_at']
-
+        fields =  ['id', 'title', 'slug', 'category', 'short_description', 'source', 'version', 'effective_date', 'number', 'status', 'is_new', 'is_updated', 'file', 'created_at', 'is_favorite']
 
 class DocumentDetailSerializer(serializers.ModelSerializer):
     class Meta:

@@ -59,21 +59,84 @@ export default function DocumentsPage() {
 
 
   const category = searchParams.get("category") as string | null;
-
   const [categories, setCategories] = useState<CategoryFromApi[]>([]);
   const [docs, setDocs] = useState<UIDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [user, setUser] = useState<{ id: number } | null>(null);
+const toggleFavorite = async (doc: UIDocument) => {
+  if (user) {
+    // użytkownik zalogowany → backend
+    try {
+      const res = await fetch(`${API_BASE}/documents/${doc.slug}/favorite-toggle/`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Nie udało się zmienić ulubionych");
+      const data = await res.json();
+      setFavorites(prev =>
+        data.favorited ? [...prev, doc.id] : prev.filter(id => id !== doc.id)
+      );
+    } catch (err) {
+      console.error(err);
+    }
+  } else {
+    // brak logowania → localStorage
+    setFavorites(prev => {
+      let updated;
+      if (prev.includes(doc.id)) {
+        updated = prev.filter(id => id !== doc.id);
+      } else {
+        updated = [...prev, doc.id];
+      }
+      localStorage.setItem("favorites", JSON.stringify(updated));
+      return updated;
+    });
+  }
+};
+useEffect(() => {
+  if (!user) {
+    const stored = localStorage.getItem("favorites");
+    setFavorites(stored ? JSON.parse(stored) : []);
+  } else {
+    fetch(`${API_BASE}/documents/favorites/`, { credentials: 'include' })
+      .then(res => res.json())
+      .then(data => setFavorites(data.map((d: any) => d.id)));
+  }
+}, [user]);
+const [favorites, setFavorites] = useState<number[]>(() => {
+  if (typeof window !== "undefined") {
+    const stored = localStorage.getItem("favorites");
+    return stored ? JSON.parse(stored) : [];
+  }
+  return [];
+});
+useEffect(() => {
+  const checkUser = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/user/`, { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data);
+      } else {
+        setUser(null);
+      }
+    } catch {
+      setUser(null);
+    }
+  };
+  checkUser();
+}, []);
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
-
+        
       try {
         if (!category) {
-       
+          
           const res = await fetch(`${API_BASE}/api/documents/categories/`);
+
           if (!res.ok) throw new Error("Nie udało się pobrać kategorii.");
           const data: CategoryFromApi[] = await res.json();
           setCategories(data);
@@ -85,6 +148,7 @@ export default function DocumentsPage() {
               category
             )}`
           );
+
           if (!res.ok) throw new Error("Nie udało się pobrać dokumentów.");
           const data: DocumentFromApi[] = await res.json();
 
@@ -251,7 +315,31 @@ export default function DocumentsPage() {
                   <span>•</span>
                   <span>Nr: {doc.regulation || "-"}</span>
                 </div>
+                <div className="mt-2">
+                  <button
+                    onClick={() => toggleFavorite(doc)}
+                    className="flex items-center gap-2 px-4 py-2 hover:bg-[#F4F4F6] rounded-lg transition-colors text-[#2E2E35]"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill={favorites.includes(doc.id) ? "#FACC15" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="lucide lucide-star w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
+                    </svg>
+                    <span>Ulubione</span>
+                  </button>
+                </div>
               </div>
+              
             ))}
           </div>
         </div>
