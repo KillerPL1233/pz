@@ -90,7 +90,7 @@ export function AlertDropdown() {
                             >
                                 <AlertTitle>{alert.title}</AlertTitle>
                                 <AlertDescription>{alert.message}</AlertDescription>
-                                <p className="text-xs text-gray-400 mt-1">
+                                <p className="text-xs text-gray-400 mt-1 whitespace-nowrap">
                                     {new Date(alert.created_at).toLocaleString()}
                                 </p>
                             </Alert>
