@@ -33,7 +33,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'django_crontab',
     # Custom apps
-    'documents',
+    'documents.apps.DocumentsConfig',
     'notifications',
     'events',
     'zfss_app',
