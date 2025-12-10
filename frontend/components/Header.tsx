@@ -10,7 +10,7 @@ const menuItems = [
   { label: 'Strona główna', href: "/" },
   { label: 'Baza wiedzy', href: "/dokumenty" },
   { label: 'Kalkulatory', href: "/calc" },
-  { label: 'Świadczenia socjalne', href: "/benefits" },
+  { label: 'Świadczenia socjalne', href: "/zfss" },
   { label: 'Awans zawodowy', href: "/career" },
   { label: 'Mapy instytucji', href: "/maps" },
   { label: 'System powiadomień', href: "/notifications" },
