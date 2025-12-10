@@ -43,22 +43,22 @@ def zloz_wniosek(request):
     typ_swiadczenia = data.get('typ_swiadczenia')
     kwota_raw = data.get('kwota')
 
-    # walidacja wymaganych pól
+
     if not all([pracownik, typ_swiadczenia, kwota_raw]):
         return Response({"error": "Wszystkie pola są wymagane."}, status=status.HTTP_400_BAD_REQUEST)
 
-    # konwersja kwoty na Decimal (to właśnie naprawia błąd 500!)
+
     try:
-        kwota = Decimal(str(kwota_raw))   # str() na wszelki wypadek
+        kwota = Decimal(str(kwota_raw))   
         if kwota <= 0:
             return Response({"error": "Kwota musi być większa od zera."}, status=status.HTTP_400_BAD_REQUEST)
     except (InvalidOperation, ValueError, TypeError):
         return Response({"error": "Nieprawidłowa kwota."}, status=status.HTTP_400_BAD_REQUEST)
 
-    # limit z settings (też jako Decimal)
+
     limit = Decimal(str(getattr(settings, 'ZFSS_LIMIT_WYPOCZ', '1000.0')))
 
-    # suma już wykorzystanych środków w tym roku
+
     aktualny_rok = date.today().year
     suma_zuzyta = Wniosek.objects.filter(
         pracownik=pracownik,
@@ -73,12 +73,12 @@ def zloz_wniosek(request):
                     f"Wykorzystano już: {suma_zuzyta} zł."
         }, status=status.HTTP_400_BAD_REQUEST)
 
-    # tworzenie wniosku
+
     wniosek = Wniosek.objects.create(
         pracownik=pracownik,
         typ_swiadczenia=typ_swiadczenia,
         kwota=kwota,
-        status='oczekuje'   # albo 'złożony' – jak wolisz
+        status='oczekuje'  
     )
 
     return Response({
@@ -89,7 +89,7 @@ def zloz_wniosek(request):
 
 @api_view(['GET'])
 def export_wnioski_csv(request):
-    # przygotowanie odpowiedzi jako plik CSV
+
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = 'attachment; filename="wnioski.csv"'
 

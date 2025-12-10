@@ -12,23 +12,23 @@ interface Wniosek {
   status: string
 }
 
-// Funkcja pomocnicza do formatowania daty na czytelniejszy format (np. 15 Listopada 2024)
+
 const formatujDate = (dataString: string | null) => {
     if (!dataString) return '-';
     try {
-        // Data z API jest często w formacie ISO: "2025-11-10T12:00:00Z"
+
         const data = new Date(dataString);
-        // Opcje formatowania dla języka polskiego
+
         const opcje: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
         return data.toLocaleDateString('pl-PL', opcje);
     } catch {
-        return dataString.split('T')[0]; // fallback do formatu RRRR-MM-DD
+        return dataString.split('T')[0]; 
     }
 }
 
 export default function ZfssPage() {
   const [wnioski, setWnioski] = useState<Wniosek[]>([])
-  // Dodaj funkcję odświeżającą listę wniosków po złożeniu nowego
+
   const refreshWnioski = () => {
     fetch('http://127.0.0.1:8000/api/wnioski/')
       .then(res => res.json())
@@ -63,9 +63,9 @@ export default function ZfssPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-          {/* Lewa kolumna: Formularz */}
+
           <div className="md:col-span-1">
-            {/* Przekaż refreshWnioski jako prop do formularza, aby odświeżył listę po sukcesie */}
+
             <NewRequestForm />
 
              <button
@@ -77,7 +77,6 @@ export default function ZfssPage() {
           </div>
 
 
-          {/* Prawa kolumna: Lista Wniosków (widok kart) */}
           <div className="md:col-span-2">
             <div className="bg-white p-6 rounded shadow-lg">
               <h2 className="text-xl font-semibold mb-4">Lista złożonych wniosków</h2>
@@ -87,7 +86,7 @@ export default function ZfssPage() {
                   wnioski.map((w) => (
                     <div 
                       key={w.id} 
-                      // Możesz dodać onClick, jeśli karty mają być klikalne (przejście do detali)
+        
                       className="app-card bg-gray-50 p-4 rounded-lg shadow-sm hover:shadow-md transition duration-150 flex justify-between items-center cursor-pointer"
                     >
                       <div className="app-details">

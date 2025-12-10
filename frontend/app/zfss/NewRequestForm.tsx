@@ -1,12 +1,12 @@
 'use client'
 import { useState } from 'react'
 
-// Dodaj typ dla propsów, który obejmuje nową funkcję
+
 interface NewRequestFormProps {
   onSubmissionSuccess?: () => void;
 }
 
-// Użyj propsów w definicji komponentu
+
 export default function NewRequestForm({ onSubmissionSuccess }: NewRequestFormProps) {
   const [pracownik, setPracownik] = useState('')
   const [kwota, setKwota] = useState('')
@@ -39,7 +39,7 @@ export default function NewRequestForm({ onSubmissionSuccess }: NewRequestFormPr
         setMsg(data.detail || 'Wniosek wysłany pomyślnie.')
         setPracownik('')
         setKwota('')
-        // Wywołaj funkcję odświeżającą listę w komponencie nadrzędnym
+
         if (onSubmissionSuccess) {
             onSubmissionSuccess();
         }
