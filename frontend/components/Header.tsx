@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { usePathname } from "next/navigation";
+import { AlertDropdown } from "@/components/AlertDropdown";
 
 const menuItems = [
   { label: 'Strona główna', href: "/" },
@@ -51,11 +52,7 @@ export function Header() {
             />
           </div>
 
-          {/* Notifications */}
-          <button className="relative p-2 hover:bg-[#F4F4F6] rounded-lg transition-colors">
-            <Bell className="w-6 h-6 text-[#2E2E35]" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-          </button>
+          <AlertDropdown />
 
           {/* User Avatar */}
           <div className="flex items-center gap-3 pl-4 border-l border-[#F4F4F6]">
