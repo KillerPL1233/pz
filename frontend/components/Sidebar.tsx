@@ -17,7 +17,7 @@ const menuItems = [
   { icon: Home, label: 'Strona główna', href: "/" },
   { icon: BookOpen, label: 'Baza wiedzy', href: "/dokumenty" },
   { icon: Calculator, label: 'Kalkulatory', href: "/calc" },
-  { icon: Heart, label: 'Świadczenia socjalne', href: "/benefits" },
+  { icon: Heart, label: 'Świadczenia socjalne', href: "/zfss" },
   { icon: TrendingUp, label: 'Awans zawodowy', href: "/career" },
   { icon: Map, label: 'Mapy instytucji', href: "/maps" },
   { icon: Bell, label: 'System powiadomień', href: "/notifications" },
