@@ -1,27 +1,55 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+import { Calculator, MapPin } from "lucide-react"
 
-import React, { useState, useEffect } from 'react'
-import axios from 'axios'
-import SalaryForm from  '../../components/SalaryForm'
-import PayslipView from '../../components/PayslipView'
-
-export default function Home() {
-  const [allowances, setAllowances] = useState<any[]>([])
-  const [deductions, setDeductions] = useState<any[]>([])
-  const [result, setResult] = useState<any | null>(null)
-  const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
-
-  useEffect(() => {
-    axios.get(`${API}/payroll/allowances/`).then(r => setAllowances(r.data)).catch(()=>{})
-    axios.get(`${API}/payroll/deductions/`).then(r => setDeductions(r.data)).catch(()=>{})
-  }, [])
+export default function CalcPage() {
+  const router = useRouter()
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Kalkulator wypłaty</h1>
-      <SalaryForm allowances={allowances} deductions={deductions} onResult={setResult} />
-      {result && <PayslipView payslip={result} />}
+    <div className="p-8">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-3xl font-bold mb-2">Kalkulatory</h1>
+        <p className="text-gray-600 mb-8">Wybierz kalkulator, który chcesz użyć</p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <button
+            onClick={() => router.push("/calc/wyplata")}
+            className="bg-white rounded-lg border border-[#F4F4F6] p-8 text-left hover:shadow-lg transition-all group"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold text-[#0C2D48] mb-2">Kalkulator wypłaty</h2>
+                <p className="text-sm text-[#2E2E35] opacity-70">
+                  Oblicz swoją wypłatę z dodatkami i potrąceniami
+                </p>
+              </div>
+              <Calculator className="w-8 h-8 text-blue-600 group-hover:scale-110 transition-transform" />
+            </div>
+            <div className="text-xs text-[#2E2E35] opacity-50">
+              Wskaż podstawę brutto, wybierz dodatki i potrącenia
+            </div>
+          </button>
+
+          <button
+            onClick={() => router.push("/calc/delegacja")}
+            className="bg-white rounded-lg border border-[#F4F4F6] p-8 text-left hover:shadow-lg transition-all group"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold text-[#0C2D48] mb-2">Kalkulator delegacji</h2>
+                <p className="text-sm text-[#2E2E35] opacity-70">
+                  Wylicz diety i zwrot za podróż służbową
+                </p>
+              </div>
+              <MapPin className="w-8 h-8 text-green-600 group-hover:scale-110 transition-transform" />
+            </div>
+            <div className="text-xs text-[#2E2E35] opacity-50">
+              Podaj dni delegacji, typ i dystans podróży
+            </div>
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

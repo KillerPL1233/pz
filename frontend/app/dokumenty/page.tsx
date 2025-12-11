@@ -315,29 +315,39 @@ useEffect(() => {
                   <span>•</span>
                   <span>Nr: {doc.regulation || "-"}</span>
                 </div>
-                <div className="mt-2">
-                  <button
-                    onClick={() => toggleFavorite(doc)}
-                    className="flex items-center gap-2 px-4 py-2 hover:bg-[#F4F4F6] rounded-lg transition-colors text-[#2E2E35]"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill={favorites.includes(doc.id) ? "#FACC15" : "none"}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="lucide lucide-star w-4 h-4"
-                      aria-hidden="true"
-                    >
-                      <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
-                    </svg>
-                    <span>Ulubione</span>
-                  </button>
-                </div>
+                <div className="mt-2 flex gap-2">
+  <button
+    onClick={() => toggleFavorite(doc)}
+    className="flex items-center gap-2 px-4 py-2 hover:bg-[#F4F4F6] rounded-lg transition-colors text-[#2E2E35]"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill={favorites.includes(doc.id) ? "#FACC15" : "none"}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="lucide lucide-star w-4 h-4"
+      aria-hidden="true"
+    >
+      <polygon points="12 2 15.09 10.26 24 10.27 17.18 16.70 20.27 25 12 19.54 3.73 25 6.82 16.70 0 10.27 8.91 10.26 12 2"></polygon>
+    </svg>
+    <span>Dodaj do ulubionych</span>
+  </button>
+
+  <button
+    onClick={() => router.push(`/dokumenty/porownaj/${doc.slug}`)}
+    className="flex items-center gap-2 px-3 py-2 border rounded-lg hover:bg-[#F4F4F6] transition-colors text-[#0C2D48]"
+    title="Porównaj wersje dokumentu"
+  >
+      <GitCompare className="w-4 h-4" />
+      <span className="text-sm">Porównaj</span>
+    </button>
+    </div>
+
               </div>
               
             ))}
