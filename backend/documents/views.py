@@ -2,6 +2,7 @@
 from difflib import ndiff
 import csv
 import os
+import difflib
 
 from django.conf import settings
 from reportlab.pdfbase import pdfmetrics
@@ -13,12 +14,17 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from django.utils.html import escape
 
 from .models import Document, Category, Favorite
-from .serializers import DocumentSerializer, DocumentDetailSerializer, CategorySerializer
+from .serializers import (
+    DocumentSerializer,
+    DocumentDetailSerializer,
+    CategorySerializer,
+)
 
 # Nazwa, której będziemy używać w PDF
 PDF_FONT_NAME = "DejaVuSans"
@@ -40,8 +46,8 @@ class DocumentListAPI(generics.ListAPIView):
     serializer_class = DocumentSerializer
 
     def get_queryset(self):
-        qs = Document.objects.select_related('category').all()
-        category_slug = self.request.query_params.get('category')
+        qs = Document.objects.select_related("category").all()
+        category_slug = self.request.query_params.get("category")
 
         if category_slug:
             qs = qs.filter(category__slug=category_slug)
@@ -50,7 +56,7 @@ class DocumentListAPI(generics.ListAPIView):
         if user.is_authenticated:
             qs = qs.annotate(
                 is_favorite=Exists(
-                    Favorite.objects.filter(user=user, document=OuterRef('pk'))
+                    Favorite.objects.filter(user=user, document=OuterRef("pk"))
                 )
             )
         else:
@@ -58,13 +64,13 @@ class DocumentListAPI(generics.ListAPIView):
                 is_favorite=Value(False, output_field=BooleanField())
             )
 
-        return qs.order_by('-is_favorite', '-created_at')
+        return qs.order_by("-is_favorite", "-created_at")
 
 
 class DocumentDetailAPI(generics.RetrieveAPIView):
-    queryset = Document.objects.select_related('category').all()
+    queryset = Document.objects.select_related("category").all()
     serializer_class = DocumentDetailSerializer
-    lookup_field = 'slug'
+    lookup_field = "slug"
 
 
 class CategoryListAPI(generics.ListAPIView):
@@ -110,43 +116,56 @@ def build_changes(old_text: str, new_text: str):
             # Bez zmian – ignorujemy w zestawieniu
             continue
         elif code == "- ":
-            changes.append({
-                "change_type": "USUNIĘTO",
-                "old": text,
-                "new": "",
-            })
+            changes.append(
+                {
+                    "change_type": "USUNIĘTO",
+                    "old": text,
+                    "new": "",
+                }
+            )
         elif code == "+ ":
-            changes.append({
-                "change_type": "DODANO",
-                "old": "",
-                "new": text,
-            })
+            changes.append(
+                {
+                    "change_type": "DODANO",
+                    "old": "",
+                    "new": text,
+                }
+            )
 
     return changes
 
-
-def export_changes_csv(doc_base: Document, doc_old: Document, doc_new: Document, changes):
+def export_changes_csv(
+        doc_base: Document, doc_old: Document, doc_new: Document, changes
+):
     """
     Zwraca HttpResponse z plikiem CSV.
     """
-    filename = f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.csv"
+    filename = (
+        f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.csv"
+    )
 
     response = HttpResponse(content_type="text/csv")
-    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response["Content-Disposition"] = (
+        f'attachment; filename="{filename}"'
+    )
 
-    writer = csv.writer(response, delimiter=';')
-    writer.writerow([
-        "Typ zmiany",
-        "Tekst w wersji starej",
-        "Tekst w wersji nowej",
-    ])
+    writer = csv.writer(response, delimiter=";")
+    writer.writerow(
+        [
+            "Typ zmiany",
+            "Tekst w wersji starej",
+            "Tekst w wersji nowej",
+        ]
+    )
 
     for ch in changes:
-        writer.writerow([
-            ch["change_type"],
-            ch["old"],
-            ch["new"],
-        ])
+        writer.writerow(
+            [
+                ch["change_type"],
+                ch["old"],
+                ch["new"],
+            ]
+        )
 
     return response
 
@@ -172,11 +191,17 @@ def wrap_text(text: str, max_chars: int = 90):
     return lines
 
 
-def export_changes_pdf(doc_base: Document, doc_old: Document, doc_new: Document, changes):
-    filename = f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.pdf"
+def export_changes_pdf(
+        doc_base: Document, doc_old: Document, doc_new: Document, changes
+):
+    filename = (
+        f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.pdf"
+    )
 
     response = HttpResponse(content_type="application/pdf")
-    response["Content-Disposition"] = f'inline; filename="{filename}"'
+    response["Content-Disposition"] = (
+        f'inline; filename="{filename}"'
+    )
 
     p = canvas.Canvas(response, pagesize=A4)
     width, height = A4
@@ -208,7 +233,10 @@ def export_changes_pdf(doc_base: Document, doc_old: Document, doc_new: Document,
 
     for ch in changes:
         line_header = f"[{ch['change_type']}]"
-        for line in wrap_text(f"{line_header} STARA: {ch['old']} NOWA: {ch['new']}", max_chars=100):
+        for line in wrap_text(
+                f"{line_header} STARA: {ch['old']} NOWA: {ch['new']}",
+                max_chars=100,
+        ):
             if y < 2 * cm:
                 p.showPage()
                 y = height - 2 * cm
@@ -223,6 +251,7 @@ def export_changes_pdf(doc_base: Document, doc_old: Document, doc_new: Document,
 
     return response
 
+
 class DocumentCompareExportAPI(APIView):
     """
     GET /api/documents/compare-export/?slug=...&from_version=2.0&to_version=2.1&export_format=pdf|csv
@@ -232,8 +261,7 @@ class DocumentCompareExportAPI(APIView):
     - to_version: np. "2.1"
     - export_format: "pdf" (domyślnie) lub "csv"
 
-    Uwaga: dla zgodności wstecznej nadal obsługujemy także stare ?format=pdf|csv,
-
+    Uwaga: dla zgodności wstecznej nadal obsługujemy także stare ?format=pdf|csv
     """
 
     def get(self, request):
@@ -250,7 +278,9 @@ class DocumentCompareExportAPI(APIView):
 
         if not slug or not from_version or not to_version:
             return Response(
-                {"detail": "Wymagane parametry: slug, from_version, to_version."},
+                {
+                    "detail": "Wymagane parametry: slug, from_version, to_version."
+                },
                 status=400,
             )
 
@@ -266,11 +296,17 @@ class DocumentCompareExportAPI(APIView):
 
         # Szukamy dwóch wersji po numerze + version
         try:
-            doc_old = Document.objects.get(number=doc_base.number, version=from_version)
-            doc_new = Document.objects.get(number=doc_base.number, version=to_version)
+            doc_old = Document.objects.get(
+                number=doc_base.number, version=from_version
+            )
+            doc_new = Document.objects.get(
+                number=doc_base.number, version=to_version
+            )
         except Document.DoesNotExist:
             return Response(
-                {"detail": "Nie znaleziono jednej z wersji dokumentu (sprawdź numer i wersje)."},
+                {
+                    "detail": "Nie znaleziono jednej z wersji dokumentu (sprawdź numer i wersje)."
+                },
                 status=404,
             )
 
@@ -285,3 +321,136 @@ class DocumentCompareExportAPI(APIView):
                 {"detail": "Nieobsługiwany format. Użyj 'pdf' lub 'csv'."},
                 status=400,
             )
+
+
+class DocumentVersionsAPI(APIView):
+    """
+    GET: /api/documents/<slug>/versions/
+    Zwraca listę wersji powiązanych z danym dokumentem (np. po polu 'number'
+    lub tytule). Używa DocumentSerializer do serializacji.
+    """
+
+    def get(self, request, slug):
+        try:
+            base = Document.objects.get(slug=slug)
+        except Document.DoesNotExist:
+            return Response(
+                {"detail": "Nie znaleziono dokumentu."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # jeżeli dokument ma numer (np. numer rozporządzenia) - wybierz po number,
+        # w przeciwnym wypadku po tytule
+        if base.number:
+            versions_qs = Document.objects.filter(number=base.number)
+        else:
+            versions_qs = Document.objects.filter(title=base.title)
+
+        # posortuj: najpierw po dacie obowiązywania (jeśli są), potem po created_at
+        versions = versions_qs.order_by("-effective_date", "-created_at")
+
+        # dołącz informację is_favorite dla zalogowanych użytkowników
+        user = request.user
+        if user.is_authenticated:
+            versions = versions.annotate(
+                is_favorite=Exists(
+                    Favorite.objects.filter(user=user, document=OuterRef("pk"))
+                )
+            )
+        else:
+            versions = versions.annotate(
+                is_favorite=Value(False, output_field=BooleanField())
+            )
+
+        serializer = DocumentSerializer(
+            versions, many=True, context={"request": request}
+        )
+        return Response(serializer.data)
+
+
+class CompareDocumentsAPI(APIView):
+    """
+    POST: /api/documents/compare/
+    body JSON: { "left_id": int, "right_id": int }
+    Response: {
+      left: { id, title, version, effective_date, content, ... },
+      right: { ... },
+      changes: [...]
+    }
+    """
+
+    def post(self, request):
+        left_id = request.data.get("left_id")
+        right_id = request.data.get("right_id")
+
+        if not left_id or not right_id:
+            return Response(
+                {"detail": "Podaj left_id i right_id."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            left = Document.objects.get(id=left_id)
+            right = Document.objects.get(id=right_id)
+        except Document.DoesNotExist:
+            return Response(
+                {"detail": "Nie znaleziono jednej z wersji."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Bezpiecznie podziel na linie (difflib pracuje na listach linii)
+        left_lines = (left.content or "").splitlines()
+        right_lines = (right.content or "").splitlines()
+
+        differ = difflib.Differ()
+        diff_lines = list(differ.compare(left_lines, right_lines))
+
+        changes = []
+        left_idx = 1
+        right_idx = 1
+
+        for line in diff_lines:
+            if line.startswith("  "):  # bez zmian (context)
+                changes.append(
+                    {
+                        "type": "context",
+                        "left_line": left_idx,
+                        "right_line": right_idx,
+                        "content": line[2:],
+                    }
+                )
+                left_idx += 1
+                right_idx += 1
+            elif line.startswith("- "):  # usunięte
+                changes.append(
+                    {
+                        "type": "deleted",
+                        "line": left_idx,
+                        "content": line[2:],
+                    }
+                )
+                left_idx += 1
+            elif line.startswith("+ "):  # dodane
+                changes.append(
+                    {
+                        "type": "added",
+                        "line": right_idx,
+                        "content": line[2:],
+                    }
+                )
+                right_idx += 1
+
+        left_ser = DocumentDetailSerializer(
+            left, context={"request": request}
+        ).data
+        right_ser = DocumentDetailSerializer(
+            right, context={"request": request}
+        ).data
+
+        payload = {
+            "left": left_ser,
+            "right": right_ser,
+            "changes": changes,
+        }
+
+        return Response(payload)

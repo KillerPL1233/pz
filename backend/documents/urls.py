@@ -4,6 +4,8 @@ from .views import (
     DocumentListAPI,
     DocumentDetailAPI,
     DocumentCompareExportAPI,
+    CompareDocumentsAPI,
+    DocumentVersionsAPI,
 )
 
 urlpatterns = [
@@ -12,6 +14,8 @@ urlpatterns = [
 
     # >>> najpierw compare-export (ważne!)
     path('compare-export/', DocumentCompareExportAPI.as_view(), name='document-compare-export'),
+    path('compare/', CompareDocumentsAPI.as_view(), name='document-compare-api'),
+    path('<slug:slug>/versions/', DocumentVersionsAPI.as_view(), name='document-versions-api'),
 
     # >>> na końcu dynamiczny slug
     path('<slug:slug>/', DocumentDetailAPI.as_view(), name='document-detail-api'),
