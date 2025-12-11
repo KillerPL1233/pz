@@ -320,12 +320,22 @@ useEffect(() => {
     onClick={() => toggleFavorite(doc)}
     className="flex items-center gap-2 px-4 py-2 hover:bg-[#F4F4F6] rounded-lg transition-colors text-[#2E2E35]"
   >
-    <Star
-      className="w-4 h-4"
-      fill={favorites.includes(doc.id) ? "currentColor" : "none"}
-      color={favorites.includes(doc.id) ? "#FFA500" : "#2E2E35"}
-    />
-    <span>Ulubione</span>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill={favorites.includes(doc.id) ? "#FACC15" : "none"}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="lucide lucide-star w-4 h-4"
+      aria-hidden="true"
+    >
+      <polygon points="12 2 15.09 10.26 24 10.27 17.18 16.70 20.27 25 12 19.54 3.73 25 6.82 16.70 0 10.27 8.91 10.26 12 2"></polygon>
+    </svg>
+    <span>Dodaj do ulubionych</span>
   </button>
 
   <button
