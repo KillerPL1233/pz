@@ -16,7 +16,7 @@ interface TransportRate {
   rate_per_km: number | string
 }
 
-interface DelegationCalculationResult {
+export interface DelegationCalculationResult {
   id?: number
   created_at?: string
   total_allowance: number
