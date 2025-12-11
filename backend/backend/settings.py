@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'zfss_app',
     "message_categories",
     'payroll',
+    'delegations',
      'institutions',
     'alerts',
 ]
