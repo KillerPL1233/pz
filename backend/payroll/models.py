@@ -68,16 +68,29 @@ class OvertimeRequest(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def calculate_amounts(self, base_hourly=None):
-        # determine hourly rate
+        multiplier = Decimal(str(self.rate_type.multiplier)) if self.rate_type and self.rate_type.multiplier is not None else Decimal('1')
         if self.rate_type and self.rate_type.base_amount:
-            hourly = Decimal(self.rate_type.base_amount)
+            hourly = Decimal(str(self.rate_type.base_amount)) * multiplier
         elif base_hourly is not None:
-            hourly = Decimal(base_hourly) * Decimal(self.rate_type.multiplier if self.rate_type else 1)
+            hourly = Decimal(str(base_hourly)) * multiplier
         else:
             hourly = Decimal('0')
+
         gross = (Decimal(self.hours) * hourly).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        net = gross  # placeholder: apply tax rules if needed
+        net = gross  
         return {'gross': gross, 'net': net}
+
+    
+    def save(self, *args, **kwargs):
+        try:
+            if not self.gross_amount:
+                amounts = self.calculate_amounts()
+                self.gross_amount = amounts.get('gross', Decimal('0.00'))
+                self.net_amount = amounts.get('net', Decimal('0.00'))
+        except Exception:
+            import logging
+            logging.exception("Nie udało się automatycznie policzyć gross_amount w save()")
+        super().save(*args, **kwargs)
 
     def approve(self, approver, base_hourly=None):
         amounts = self.calculate_amounts(base_hourly=base_hourly)

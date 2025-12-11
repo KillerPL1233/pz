@@ -109,8 +109,29 @@ class OvertimeRequestViewSet(viewsets.ModelViewSet):
         return OvertimeRequest.objects.filter(user=user).order_by('-created_at')
 
     def perform_create(self, serializer):
-        instance = serializer.save(user=self.request.user)
-        # can compute provisional amounts here if desired
+        hours = serializer.validated_data.get('hours') or 0
+        rate_field = serializer.validated_data.get('rate_type')
+
+        gross = Decimal('0.00')
+
+        if rate_field is not None:
+            try:
+                if hasattr(rate_field, 'multiplier'):
+                    rate = rate_field
+                else:
+                    from .models import OvertimeRate
+                    rate = get_object_or_404(OvertimeRate, pk=rate_field)
+
+                multiplier = Decimal(str(getattr(rate, 'multiplier', 1)))
+                base_amount = Decimal(str(getattr(rate, 'base_amount', 0)))
+                gross = Decimal(str(hours)) * multiplier * base_amount
+            except Exception as exc:
+                import logging
+                logging.exception("Błąd przy liczeniu gross_amount dla OvertimeRequest: %s", exc)
+                gross = Decimal('0.00')
+
+        instance = serializer.save(user=self.request.user, gross_amount=gross)
+
         return instance
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
