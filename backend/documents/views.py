@@ -4,6 +4,8 @@ from django.db.models import Value, BooleanField, Exists, OuterRef
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import *
+from rest_framework.generics import ListAPIView
+
 
 class DocumentListAPI(generics.ListAPIView):
     serializer_class = DocumentSerializer
@@ -50,3 +52,17 @@ class ToggleFavoriteAPI(APIView):
             return Response({"favorited": False})
         return Response({"favorited": True})
 
+# --------------------------
+# MÓJ KOD – ENDPOINT DO FILTROWANIA
+# --------------------------
+class FilterDocumentsBySubjectAPI(ListAPIView):
+    serializer_class = DocumentSerializer
+
+    def get_queryset(self):
+        subject = self.request.query_params.get("subject")
+        qs = Document.objects.all()
+
+        if subject:
+            qs = qs.filter(category__slug=subject)
+
+        return qs
