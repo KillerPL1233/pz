@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'payroll',
      'institutions',
     'alerts',
+    'pensum',
 ]
 
 
