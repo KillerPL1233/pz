@@ -17,6 +17,8 @@ from reportlab.lib.units import cm
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.generics import ListAPIView
+
 from django.utils.html import escape
 
 from .models import Document, Category, Favorite
@@ -90,8 +92,23 @@ class ToggleFavoriteAPI(APIView):
         return Response({"favorited": True})
 
 
-# === POMOCNICZE FUNKCJE DO PORÓWNANIA I EKSPORTU ===
+# --------------------------
+# MÓJ KOD – ENDPOINT DO FILTROWANIA
+# --------------------------
+class FilterDocumentsBySubjectAPI(ListAPIView):
+    serializer_class = DocumentSerializer
 
+    def get_queryset(self):
+        subject = self.request.query_params.get("subject")
+        qs = Document.objects.all()
+
+        if subject:
+            qs = qs.filter(category__slug=subject)
+
+        return qs
+
+
+# === POMOCNICZE FUNKCJE DO PORÓWNANIA I EKSPORTU ===
 def build_changes(old_text: str, new_text: str):
     """
     Bardzo prosty diff linia-po-linii.
@@ -134,20 +151,15 @@ def build_changes(old_text: str, new_text: str):
 
     return changes
 
-def export_changes_csv(
-        doc_base: Document, doc_old: Document, doc_new: Document, changes
-):
+
+def export_changes_csv(doc_base: Document, doc_old: Document, doc_new: Document, changes):
     """
     Zwraca HttpResponse z plikiem CSV.
     """
-    filename = (
-        f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.csv"
-    )
+    filename = f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.csv"
 
     response = HttpResponse(content_type="text/csv")
-    response["Content-Disposition"] = (
-        f'attachment; filename="{filename}"'
-    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
 
     writer = csv.writer(response, delimiter=";")
     writer.writerow(
@@ -191,17 +203,11 @@ def wrap_text(text: str, max_chars: int = 90):
     return lines
 
 
-def export_changes_pdf(
-        doc_base: Document, doc_old: Document, doc_new: Document, changes
-):
-    filename = (
-        f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.pdf"
-    )
+def export_changes_pdf(doc_base: Document, doc_old: Document, doc_new: Document, changes):
+    filename = f"zmiany_{doc_base.slug}_{doc_old.version}_vs_{doc_new.version}.pdf"
 
     response = HttpResponse(content_type="application/pdf")
-    response["Content-Disposition"] = (
-        f'inline; filename="{filename}"'
-    )
+    response["Content-Disposition"] = f'inline; filename="{filename}"'
 
     p = canvas.Canvas(response, pagesize=A4)
     width, height = A4
@@ -278,9 +284,7 @@ class DocumentCompareExportAPI(APIView):
 
         if not slug or not from_version or not to_version:
             return Response(
-                {
-                    "detail": "Wymagane parametry: slug, from_version, to_version."
-                },
+                {"detail": "Wymagane parametry: slug, from_version, to_version."},
                 status=400,
             )
 
