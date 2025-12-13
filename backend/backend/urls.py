@@ -1,6 +1,3 @@
-"""
-URL configuration for backend project.
-"""
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -21,13 +18,15 @@ urlpatterns = [
     path('api/delegations/', include('delegations.urls')),
     path("api/", include("notifications.urls")),
     path("api/odn/", include('institutions.urls')),
-
     path("api/events/rss/", include("events.api_urls")),
-
     path("api/notifications/", include("notifications.urls")),
     path('api/alerts/', include('alerts.urls')),
 
+    # 🔥 DODAJEMY PENSUM API
+    path("api/pensum/", include("pensum.urls")),
 ]
 
+# Obsługa plików statycznych w dev mode
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
