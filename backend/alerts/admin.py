@@ -1,5 +1,10 @@
 from django.contrib import admin
 from .models import Alert
+from rest_framework.authentication import SessionAuthentication
+
+class CsrfExemptSessionAuthentication(SessionAuthentication):
+    def enforce_csrf(self, request):
+        return  
 
 @admin.register(Alert)
 class AlertAdmin(admin.ModelAdmin):

@@ -15,3 +15,10 @@ class Alert(models.Model):
 
     def __str__(self):
         return self.title
+    
+class UserNotificationSettings(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="notification_settings")
+    notifications_muted = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.user} muted={self.notifications_muted}"
