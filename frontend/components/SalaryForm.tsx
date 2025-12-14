@@ -28,6 +28,16 @@ export default function SalaryForm({ allowances, deductions, onResult }: Props) 
   const [checkedAllowances, setCheckedAllowances] = useState<Record<string, boolean>>({})
   const [checkedDeductions, setCheckedDeductions] = useState<Record<string, boolean>>({})
   const [netAmount, setNetAmount] = useState<number>(0)
+
+   // Overtime (nadgodziny) — stany i flagi
+  const [overtimeHours, setOvertimeHours] = useState<number | ''>('')
+  const [overtimeRateId, setOvertimeRateId] = useState<number | ''>('')
+  const [overtimeRates, setOvertimeRates] = useState<Array<{ id: number; name: string }>>([])
+  const [overtimeValue, setOvertimeValue] = useState<number | null>(null)
+
+  const [isCalculating, setIsCalculating] = useState<boolean>(false)
+  const [isSubmittingOvertime, setIsSubmittingOvertime] = useState<boolean>(false)
+
   const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/payroll'
 
   const parseBase = () => {
@@ -72,6 +82,47 @@ export default function SalaryForm({ allowances, deductions, onResult }: Props) 
     setNetAmount(Number(net.toFixed(2)))
   }, [base, checkedAllowances, checkedDeductions, allowances, deductions])
 
+  useEffect(() => {
+    axios.get(`${API}/overtimerates/`)
+      .then(res => {
+        if (Array.isArray(res.data)) {
+          setOvertimeRates(res.data)
+        }
+      })
+      .catch(err => {
+        console.error('Błąd pobierania stawek nadgodzin', err)
+      })
+  }, [])
+
+    // Funkcja: oblicz wartość nadgodzin przez backend
+  const calculateOvertime = async () => {
+    // walidacja
+    if (!overtimeHours || overtimeHours === '' || !overtimeRateId) {
+      setOvertimeValue(null)
+      return
+    }
+
+    try {
+      setIsCalculating(true)
+      const res = await axios.post(`${API}/calculate/`, {
+        hours: Number(overtimeHours),
+        rate_id: Number(overtimeRateId),
+      })
+      if (res && res.data && typeof res.data.value !== 'undefined') {
+        setOvertimeValue(res.data.value)
+      } else {
+        setOvertimeValue(null)
+      }
+    } catch (err) {
+      console.error('Błąd obliczania nadgodzin', err)
+      setOvertimeValue(null)
+      alert('Nie udało się obliczyć nadgodzin — sprawdź konsolę')
+    } finally {
+      setIsCalculating(false)
+    }
+  }
+
+
   function handleCalculate(e: React.FormEvent) {
     e.preventDefault()
     const netBase = parseBase()
@@ -101,19 +152,41 @@ export default function SalaryForm({ allowances, deductions, onResult }: Props) 
       deductions: deductionsPayload,
     }
 
-    axios
+        axios
       .post(`${API}/payslips/`, payload)
-      .then(r => {
+      .then(async r => {
         // dodajemy netAmount do obiektu przekazywanego do PayslipView
         onResult({
           ...r.data,
           netAmount: netAmount,
         })
+
+        // jeżeli użytkownik podał nadgodziny — utwórz OvertimeRequest (nie blokujemy głównego flow)
+        if (overtimeHours && overtimeHours !== '') {
+          try {
+            setIsSubmittingOvertime(true)
+            const overtimePayload = {
+              hours: Number(overtimeHours),
+              rate_type: overtimeRateId || null,
+              notes: '', // możesz dodać pole notes jeśli chcesz
+              status: 'pending'
+            }
+            await axios.post(`${API}/overtimerequests/`, overtimePayload)
+            // nie pokazujemy niczego użytkownikowi (możesz dodać powiadomienie)
+          } catch (err) {
+            console.error('Błąd tworzenia żądania nadgodzin', err)
+            // nie przerywamy głównego procesu; opcjonalnie powiadom użytkownika:
+            // alert('Utworzono payslip, ale nie udało się zapisać żądania nadgodzin')
+          } finally {
+            setIsSubmittingOvertime(false)
+          }
+        }
       })
       .catch(err => {
         console.error(err)
         alert('Błąd przy obliczaniu — sprawdź konsolę')
       })
+
   }
 
   return (
@@ -198,6 +271,46 @@ export default function SalaryForm({ allowances, deductions, onResult }: Props) 
             </label>
           )
         })}
+      </div>
+
+      <div className="mb-4">
+        <label className="block mb-1">Nadgodziny (h)</label>
+        <input
+          type="number"
+          step="0.25"
+          value={overtimeHours}
+          onChange={e => setOvertimeHours(e.target.value ? parseFloat(e.target.value) : '')}
+          className="border p-2 rounded w-full"
+        />
+      </div>
+
+      <div className="mb-4">
+        <label className="block mb-1">Typ nadgodzin</label>
+        <select
+          value={overtimeRateId}
+          onChange={e => setOvertimeRateId(e.target.value ? Number(e.target.value) : '')}
+          className="border p-2 rounded w-full"
+        >
+          <option value=''>-- brak --</option>
+          {overtimeRates.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select>
+      </div>
+
+      <div className="mb-4 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={calculateOvertime}
+          disabled={isCalculating || !overtimeHours || overtimeHours === '' || !overtimeRateId}
+          className="bg-gray-700 text-white px-3 py-1 rounded"
+        >
+          {isCalculating ? 'Liczenie...' : 'Oblicz nadgodziny'}
+        </button>
+
+        {overtimeValue !== null && (
+          <div className="text-sm ml-2">
+            Wartość nadgodzin: <strong>{overtimeValue} zł</strong>
+          </div>
+        )}
       </div>
 
       <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
