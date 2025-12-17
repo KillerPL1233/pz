@@ -21,8 +21,9 @@ urlpatterns = [
     path("api/events/rss/", include("events.api_urls")),
     path("api/notifications/", include("notifications.urls")),
     path('api/alerts/', include('alerts.urls')),
+    path('api/zfss/', include('zfss_app.urls')),
 
-    # 🔥 DODAJEMY PENSUM API
+    # 🔥 DODAJEMY PENSUM API XDDDDDDDDDDDDDDD
     path("api/pensum/", include("pensum.urls")),
 ]
 
