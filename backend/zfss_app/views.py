@@ -107,3 +107,31 @@ def export_wnioski_csv(request):
             w.status
         ])
     return response
+
+# Eksport listy wypłat ZFŚS – tylko zaakceptowane wnioski
+# Format przeznaczony do importu do systemu płacowego
+@api_view(['GET'])
+def export_zfss_csv(request):
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="zfss_wyplaty.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'Pracownik',
+        'Typ świadczenia',
+        'Kwota',
+        'Data decyzji'
+    ])
+
+    wnioski = Wniosek.objects.filter(status='zaakceptowany')
+
+    for wniosek in wnioski:
+        writer.writerow([
+            wniosek.pracownik,
+            wniosek.typ_swiadczenia,
+            wniosek.kwota,
+            wniosek.data_decyzji
+        ])
+
+    return response
