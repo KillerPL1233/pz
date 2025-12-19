@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, Star, Download, GitCompare } from "lucide-react";
+import { KnowledgeBaseTiles } from "@/components/KnowledgeBaseTiles";
+
+
 // jeśli masz taki komponent, możesz go odkomentować
 // import { FilterPanelKB } from "../../components/ui/FilterPanelKB";
 
@@ -218,7 +221,7 @@ useEffect(() => {
   if (!category) {
     return (
       <div className="p-8">
-      
+      {categories.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {categories.map((cat) => (
             <button
@@ -233,6 +236,9 @@ useEffect(() => {
             </button>
           ))}
         </div>
+      ) : (
+        <KnowledgeBaseTiles />
+      )}
       </div>
     );
   }
