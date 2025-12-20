@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from "react"
 import NewRequestForm from "./NewRequestForm"
+import Link from "next/link";
 
 interface Wniosek {
   id: number
@@ -114,6 +115,16 @@ export default function ZfssPage() {
           </div>
         </div>
       </div>
+        <div className="mt-6 max-w-md">
+            <Link href="/zfss/kalkulator">
+                <div className="bg-green-50 border border-green-200 p-6 rounded shadow-lg hover:shadow-xl transition cursor-pointer">
+                    <h2 className="text-lg font-semibold text-gray-800 mb-1">Automatyczne wyliczanie świadczenia</h2>
+                    <p className="text-sm text-gray-700">
+                        System oblicza wysokość świadczenia według progów i limitów regulaminowych.
+                    </p>
+                </div>
+            </Link>
+        </div>
     </main>
   )
 }
