@@ -19,6 +19,19 @@ export function AlertDropdown() {
     const clickTimerRef = useRef<any>(null);
     const [muted, setMuted] = useState(false);
 
+    const markAsRead = async (id: number) => {
+        try {
+            await fetch(`http://127.0.0.1:8000/api/alerts/${id}/read/`, {
+                method: "PATCH",
+                credentials: "include",
+            });
+
+            // usuń alert lokalnie (UX natychmiastowy)
+            setAlerts((prev) => prev.filter((a) => a.id !== id));
+        } catch (e) {
+            console.error("Błąd oznaczania alertu jako przeczytany", e);
+        }
+    };
 
     const loadAlerts = async () => {
         try {
@@ -136,15 +149,25 @@ const onBellClick = async () => {
                         {alerts.map((alert) => (
                             <Alert
                                 key={alert.id}
-                                className="border border-[#F4F4F6] rounded-lg p-4 shadow-sm bg-white"
+                                className="border border-[#F4F4F6] rounded-lg p-4 shadow-sm bg-white relative"
                             >
+                                {/* PRZYCISK */}
+                                <button
+                                    onClick={() => markAsRead(alert.id)}
+                                    className="absolute top-2 right-2 text-xs text-[#0C2D48] hover:underline"
+                                >
+                                    Przeczytane
+                                </button>
+
                                 <AlertTitle>{alert.title}</AlertTitle>
                                 <AlertDescription>{alert.message}</AlertDescription>
+
                                 <p className="text-xs text-gray-400 mt-1 whitespace-nowrap">
                                     {new Date(alert.created_at).toLocaleString()}
                                 </p>
                             </Alert>
                         ))}
+
                     </div>
                 </div>
             )}

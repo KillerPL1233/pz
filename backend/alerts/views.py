@@ -29,6 +29,9 @@ class MarkAlertReadView(generics.UpdateAPIView):
     permission_classes = [permissions.IsAuthenticated]
     queryset = Alert.objects.all()
 
+    def get_queryset(self):
+        return Alert.objects.filter(user=self.request.user)
+    
     def perform_update(self, serializer):
         serializer.save(is_read=True)
         
