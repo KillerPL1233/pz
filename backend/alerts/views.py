@@ -12,10 +12,12 @@ from rest_framework.authentication import SessionAuthentication
 class CsrfExemptSessionAuthentication(SessionAuthentication):
     def enforce_csrf(self, request):
         return
-
+    
+@method_decorator(csrf_exempt, name="dispatch")
 class AlertListView(generics.ListAPIView):
     serializer_class = AlertSerializer
     permission_classes = [permissions.IsAuthenticated]
+    authentication_classes = [CsrfExemptSessionAuthentication]
 
     def get_queryset(self):
         settings = UserNotificationSettings.objects.filter(user=self.request.user).first()
@@ -24,16 +26,18 @@ class AlertListView(generics.ListAPIView):
 
         return Alert.objects.filter(user=self.request.user, is_read=False)
 
+@method_decorator(csrf_exempt, name="dispatch")
 class MarkAlertReadView(generics.UpdateAPIView):
     serializer_class = AlertSerializer
     permission_classes = [permissions.IsAuthenticated]
-    queryset = Alert.objects.all()
+    authentication_classes = [CsrfExemptSessionAuthentication]
 
     def get_queryset(self):
         return Alert.objects.filter(user=self.request.user)
-    
+
     def perform_update(self, serializer):
         serializer.save(is_read=True)
+
         
 @method_decorator(csrf_exempt, name="dispatch")  
 class ToggleGlobalMuteView(APIView):

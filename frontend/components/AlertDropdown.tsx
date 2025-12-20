@@ -19,53 +19,44 @@ export function AlertDropdown() {
     const clickTimerRef = useRef<any>(null);
     const [muted, setMuted] = useState(false);
 
-    const markAsRead = async (id: number) => {
-        try {
-            await fetch(`http://127.0.0.1:8000/api/alerts/${id}/read/`, {
-                method: "PATCH",
-                credentials: "include",
-            });
+    const API_URL = "http://localhost:8000";
 
-            // usuń alert lokalnie (UX natychmiastowy)
-            setAlerts((prev) => prev.filter((a) => a.id !== id));
-        } catch (e) {
-            console.error("Błąd oznaczania alertu jako przeczytany", e);
-        }
+    const markAsRead = async (id: number) => {
+        await fetch(`${API_URL}/api/alerts/${id}/read/`, {
+            method: "PATCH",
+            credentials: "include",
+        });
+
+        setAlerts((prev) => prev.filter((a) => a.id !== id));
     };
 
     const loadAlerts = async () => {
-        try {
-            const res = await fetch("http://127.0.0.1:8000/api/alerts/", {
-                credentials: "include",
-            });
-            const data = await res.json();
-            if (Array.isArray(data)) {
-                setAlerts(data);
-            }
-        } catch (e) {}
+        const res = await fetch(`${API_URL}/api/alerts/`, {
+            credentials: "include",
+        });
+
+        const data = await res.json();
+        if (Array.isArray(data)) {
+            setAlerts(data);
+        }
     };
-const toggleGlobalMute = async () => {
-  try {
-    const csrftoken = getCookie("csrftoken");
 
-    const res = await fetch("http://127.0.0.1:8000/api/alerts/toggle-mute/", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "X-CSRFToken": csrftoken ?? "",
-      },
-    });
+    const toggleGlobalMute = async () => {
+        const csrftoken = getCookie("csrftoken");
 
-    if (!res.ok) {
-      console.error("toggle-mute failed", res.status);
-      return;
-    }
+        const res = await fetch(`${API_URL}/api/alerts/toggle-mute/`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "X-CSRFToken": csrftoken ?? "",
+            },
+        });
 
-    const data = await res.json();
-    setMuted(!!data.notifications_muted);
-    await loadAlerts();
-  } catch (e) {}
-};
+        const data = await res.json();
+        setMuted(!!data.notifications_muted);
+        await loadAlerts();
+    };
+
 
 
 
