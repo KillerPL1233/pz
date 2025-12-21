@@ -19,7 +19,7 @@ export function AlertDropdown() {
     const clickTimerRef = useRef<any>(null);
     const [muted, setMuted] = useState(false);
 
-    const API_URL = "http://localhost:8000";
+    const API_URL = " http://127.0.0.1:8000";
 
     const markAsRead = async (id: number) => {
         await fetch(`${API_URL}/api/alerts/${id}/read/`, {
