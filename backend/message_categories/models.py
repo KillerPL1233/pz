@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+
 class TeacherMessageCategory(models.Model):
     key = models.SlugField(max_length=50, unique=True)
     name = models.CharField(max_length=100)

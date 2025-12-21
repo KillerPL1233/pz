@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Urgent messages</title>
+</head>
+<body>
+    <h1>Urgent messages</h1>
+
+    {% for msg in messages %}
+        <div>
+            <h3>{{ msg.title }}</h3>
+            <p>{{ msg.body }}</p>
+            <small>{{ msg.created_at }}</small>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No messages</p>
+    {% endfor %}
+</body>
+</html>
