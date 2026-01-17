@@ -18,5 +18,10 @@ class Institution(models.Model):
     latitude = models.FloatField(blank=True, null=True)
     longitude = models.FloatField(blank=True, null=True)
 
+
+    # NEW: współrzędne do mapy
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True) 
+    
     def __str__(self):
         return self.name

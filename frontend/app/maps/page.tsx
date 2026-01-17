@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useEffect, useState } from "react";
 import OdnList from "../../components/OdnList";
+
 import KoList from "@/components/KoList";
+
+import dynamic from "next/dynamic";
+
 
 type TabKey = "odn" | "kuratoria";
 

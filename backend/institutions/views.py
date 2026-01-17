@@ -1,13 +1,12 @@
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from .models import Institution
 from .serializers import InstitutionSerializer
 from .geocode import geocode_city
 from .geo import haversine_km, bounding_box
-from rest_framework.views import APIView
-from rest_framework.response import Response
-
 
 
 class BaseInstitutionListView(generics.ListAPIView):
@@ -23,11 +22,10 @@ class BaseInstitutionListView(generics.ListAPIView):
         city = (self.request.query_params.get("city") or "").strip()
         radius_km = self.request.query_params.get("radius_km")
 
-        # Brak filtrów -> standardowa lista jak wcześniej
+       
         if not city and not radius_km:
             return qs
 
-        # Jeśli ktoś poda jedno bez drugiego -> błąd
         if not city:
             raise ValidationError({"city": "Podaj miasto"})
         if not radius_km:
@@ -47,7 +45,6 @@ class BaseInstitutionListView(generics.ListAPIView):
 
         city_lat, city_lon = city_point
 
-       
         min_lat, max_lat, min_lon, max_lon = bounding_box(city_lat, city_lon, radius_km)
         candidates = qs.filter(
             latitude__isnull=False,
@@ -65,25 +62,26 @@ class BaseInstitutionListView(generics.ListAPIView):
 
 
 class ODNListView(BaseInstitutionListView):
-   
     institution_type = "ODN"
 
 
 class KOListView(BaseInstitutionListView):
-   
     institution_type = "KO"
-    
+
+
 class InstitutionCitiesView(APIView):
     def get(self, request):
-        inst_type = request.query_params.get("type") 
+        inst_type = request.query_params.get("type")
 
         qs = Institution.objects.exclude(city__isnull=True).exclude(city__exact="")
 
         if inst_type:
             qs = qs.filter(type=inst_type)
 
-        cities = (qs.values_list("city", flat=True)
-                    .distinct()
-                    .order_by("city"))
+        cities = (
+            qs.values_list("city", flat=True)
+              .distinct()
+              .order_by("city")
+        )
 
         return Response(list(cities))
