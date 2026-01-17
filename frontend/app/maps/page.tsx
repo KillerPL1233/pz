@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import OdnList from "../../components/OdnList";
+import KoList from "@/components/KoList";
 
 type TabKey = "odn" | "kuratoria";
 
@@ -66,10 +67,7 @@ export default function MapsPage() {
 
                     {activeTab === "kuratoria" && (
                         <section aria-label="Lista kuratoriów">
-                            <p className="text-sm text-slate-600">
-                                Zakładka <span className="font-medium">„Kuratoria”</span>{" "}
-                                będzie zrealizowana w osobnym story.
-                            </p>
+                            <KoList/>
                         </section>
                     )}
                 </section>

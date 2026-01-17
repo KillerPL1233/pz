@@ -1,7 +1,8 @@
 # institutions/urls.py
 from django.urls import path
-from .views import ODNListView
+from .views import ODNListView, KOListView
 
 urlpatterns = [
-    path("", ODNListView.as_view(), name="odn-list"),
+    path("odn/", ODNListView.as_view(), name="odn-list"),
+    path("ko/", KOListView.as_view(), name="ko-list"),
 ]
