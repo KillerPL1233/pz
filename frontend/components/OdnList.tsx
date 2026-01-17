@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState} from "react";
 
 type ODN = {
     id: number;
@@ -13,23 +13,58 @@ type ODN = {
 };
 
 const API_BASE =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 
-export default function OdnList() {
+type Filters = {
+  city: string;
+  radiusKm: number;
+  enabled: boolean;
+};
+
+export default function OdnList({ filters }: { filters: Filters }) {
+
     const [items, setItems] = useState<ODN[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const url = useMemo(() => {
+  const base = `${API_BASE}/api/odn/`;
 
-    useEffect(() => {
-        fetch(`${API_BASE}/api/odn/`)
-            .then((res) => {
-                if (!res.ok) throw new Error("Błąd podczas ładowania listy ODN");
-                return res.json();
-            })
-            .then(setItems)
-            .catch(() => setError("Nie udało się załadować listy ODN."))
-            .finally(() => setLoading(false));
-    }, []);
+  if (!filters.enabled) return base;
+
+  const params = new URLSearchParams();
+  params.set("city", filters.city);
+  params.set("radius_km", String(filters.radiusKm));
+
+  return `${base}?${params.toString()}`;
+}, [filters.enabled, filters.city, filters.radiusKm]);
+
+ useEffect(() => {
+    let cancelled = false;
+    fetch(url)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setItems(data);
+        setError(null); // czyścimy błąd po sukcesie
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("Nie udało się załadować listy ODN.");
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
+
+
 
     if (loading) {
         return (
