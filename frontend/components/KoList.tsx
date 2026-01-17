@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type KO = {
     id: number;
@@ -11,28 +11,74 @@ type KO = {
     email?: string;
     website?: string;
 };
-
+type Filters = {
+  city: string;
+  radiusKm: number;
+  enabled: boolean;
+};
 const API_BASE =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000"; 
 
-export default function KoList() {
-    const [items, setItems] = useState<KO[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+export default function KoList({ filters }: { filters: Filters }) {
+// >>> ZMIANA: komponent przyjmuje props `filters`, a nie pusty `KoList()`
 
-    useEffect(() => {
-        fetch(`${API_BASE}/api/ko/`)
-            .then((res) => {
-                if (!res.ok)
-                    throw new Error("Błąd podczas ładowania listy kuratoriów");
-                return res.json();
-            })
-            .then(setItems)
-            .catch(() =>
-                setError("Nie udało się załadować listy Kuratoriów Oświaty.")
-            )
-            .finally(() => setLoading(false));
-    }, []);
+  const [items, setItems] = useState<KO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const url = useMemo(() => {
+    const base = `${API_BASE}/api/ko/`;
+
+    if (!filters.enabled) return base;
+
+    const params = new URLSearchParams();
+    params.set("city", filters.city);
+    params.set("radius_km", String(filters.radiusKm));
+
+    return `${base}?${params.toString()}`;
+  }, [filters.enabled, filters.city, filters.radiusKm]);
+   useEffect(() => {
+    let cancelled = false;
+
+    fetch(url)
+      .then(async (res) => {
+        if (!res.ok) {
+          // >>> ZMIANA: próbujemy wyciągnąć komunikat walidacji z DRF
+          const text = await res.text();
+          throw new Error(text || `HTTP ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setItems(data);
+        setError(null);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+
+        // >>> ZMIANA: jeśli backend zwróci JSON z błędem (np. {"city":["..."]})
+        try {
+          const parsed = JSON.parse(e.message);
+          const msg =
+            parsed?.city?.[0] ||
+            parsed?.radius_km?.[0] ||
+            parsed?.detail ||
+            "Nie udało się załadować listy Kuratoriów Oświaty.";
+          setError(msg);
+        } catch {
+          setError("Nie udało się załadować listy Kuratoriów Oświaty.");
+        }
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
 
     if (loading) {
         return (
