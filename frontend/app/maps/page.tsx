@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 import OdnList from "../../components/OdnList";
+import dynamic from "next/dynamic";
+
+const InstitutionsMap = dynamic(
+    () => import("@/components/InstitutionsMap"),
+    { ssr: false }
+);
+
+
 
 type TabKey = "odn" | "kuratoria";
 
@@ -65,13 +73,18 @@ export default function MapsPage() {
                     )}
 
                     {activeTab === "kuratoria" && (
-                        <section aria-label="Lista kuratoriów">
+                        <section aria-label="Lista kuratoriów" className="space-y-4">
+                            {/* Mapa Polski */}
+                            <InstitutionsMap />
+
+                            {/* Placeholder pod listę */}
                             <p className="text-sm text-slate-600">
                                 Zakładka <span className="font-medium">„Kuratoria”</span>{" "}
-                                będzie zrealizowana w osobnym story.
+                                prezentuje lokalizacje kuratoriów na mapie Polski.
                             </p>
                         </section>
                     )}
+
                 </section>
             </div>
         </main>
