@@ -5,6 +5,7 @@ import {FilterPanel} from "@/components/FilterPanel";
 import {useState} from "react";
 import {DetailsDrawer} from "@/components/DetailsDrawer";
 import {AdminModal} from "@/components/AdminModal";
+import InstitutionsMap from "@/components/InstitutionsMap";
 
 
 export default function Home() {
@@ -22,6 +23,14 @@ export default function Home() {
             <div className="flex gap-6">
               {/* Left Filter Panel */}
               <FilterPanel />
+
+              {/* Center column */}
+              <div className="flex-1"></div>
+
+              {/* Map of institutions */}
+              <div className="mb-6">
+              <InstitutionsMap />
+              </div>
 
               {/* Main Communication List */}
               <CommunicationList

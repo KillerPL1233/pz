@@ -2,6 +2,14 @@
 
 import { useMemo, useEffect, useState } from "react";
 import OdnList from "../../components/OdnList";
+import dynamic from "next/dynamic";
+
+const InstitutionsMap = dynamic(
+    () => import("@/components/InstitutionsMap"),
+    { ssr: false }
+);
+
+
 
 import KoList from "@/components/KoList";
 
@@ -46,6 +54,22 @@ export default function MapsPage() {
   useEffect(() => {
     let cancelled = false;
 
+<<<<<<< HEAD
+                    {activeTab === "kuratoria" && (
+                        <section aria-label="Lista kuratoriów" className="space-y-4">
+                            {/* Mapa Polski */}
+                            <InstitutionsMap />
+
+                            {/* Placeholder pod listę */}
+                            <p className="text-sm text-slate-600">
+                                Zakładka <span className="font-medium">„Kuratoria”</span>{" "}
+                                prezentuje lokalizacje kuratoriów na mapie Polski.
+                            </p>
+                        </section>
+                    )}
+
+                </section>
+=======
     async function fetchCities() {
       setCitiesLoading(true);
       setCitiesError(null);
@@ -167,6 +191,7 @@ export default function MapsPage() {
               >
                 Kuratoria oświaty
               </button>
+>>>>>>> 00f2824c525aa0529de2e753d928a3cf7e06f723
             </div>
           </div>
 
