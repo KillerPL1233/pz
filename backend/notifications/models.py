@@ -1,5 +1,6 @@
 from django.db import models
-from django.conf import settings  # ✅ zamiast get_user_model()
+from django.conf import settings
+from message_categories.models import TeacherMessageCategory
 
 
 class UrgentMessage(models.Model):
@@ -10,7 +11,7 @@ class UrgentMessage(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['-created_at']
+        ordering = ["-created_at"]
 
     def __str__(self):
         status = "URGENT" if self.urgent else "NORMAL"
@@ -24,19 +25,22 @@ class Communication(models.Model):
         ("REJECTED", "Rejected"),
     ]
 
+    SENDER_CHOICES = [
+        ("MEIN", "MEiN"),
+        ("KO", "Kuratorium Oświaty"),
+        ("SCHOOL", "Szkoła"),
+    ]
+
     title = models.CharField(max_length=255)
     content = models.TextField()
-    tags = models.CharField(
-        max_length=255,
-        blank=True,
-        help_text="Tagi rozdzielone przecinkami, np. egzamin, liceum",
-    )
-    source_url = models.URLField()
-    status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default="PENDING",
-    )
+    sender_type = models.CharField(max_length=10, choices=SENDER_CHOICES, default="SCHOOL")
+    category = models.ForeignKey(TeacherMessageCategory, on_delete=models.SET_NULL, null=True, blank=True)
+    tags = models.CharField(max_length=255, blank=True)
+    source_url = models.URLField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
+    is_muted = models.BooleanField(default=False)
+    requires_confirmation = models.BooleanField(default=False)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -49,46 +53,27 @@ class Communication(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-    def __str__(self) -> str:
+    def __str__(self):
         return self.title
 
 
-
-
-
-class BoardCommunication(models.Model):
-    """
-    Komunikat do tablicy w pokoju nauczycielskim (niezależny od reszty systemu).
-    """
-
-    title = models.CharField(max_length=255)
-    content = models.TextField()
-    source_url = models.URLField(max_length=500)
-
-    is_pinned = models.BooleanField(default=False)
-    pinned_at = models.DateTimeField(null=True, blank=True)
-
-    # Kto przypiął (dyrektor/admin) – przydatne na zaliczeniu, a mało roboty:
-    pinned_by = models.ForeignKey(
+class CommunicationReadReceipt(models.Model):
+    communication = models.ForeignKey(
+        Communication,
+        on_delete=models.CASCADE,
+        related_name="read_receipts",
+    )
+    teacher = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="board_communications_pinned",
+        on_delete=models.CASCADE,
+        related_name="communication_read_receipts",
     )
-
-    # Żebyś mógł zapisać wygenerowany PDF:
-    pdf_file = models.FileField(
-        upload_to="board_pdfs/",
-        null=True,
-        blank=True,
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    read_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-is_pinned", "-pinned_at", "-created_at"]
+        unique_together = ("communication", "teacher")
+        ordering = ["-read_at"]
 
-    def __str__(self) -> str:
-        return self.title
+    def __str__(self):
+        return f"{self.teacher} -> {self.communication} @ {self.read_at}"
+

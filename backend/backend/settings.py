@@ -145,3 +145,10 @@ CRONJOBS = [
 
 
 ZFSS_LIMIT_WYPOCZ = 1000.00
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "system@edu.local"
+DIRECTOR_REPORT_EMAIL = "director@example.com"
+CRONJOBS = [
+    ("0 7 * * *", "django.core.management.call_command", ["send_read_report", "--period", "daily", "--to", "director@example.com"]),
+    ("0 7 * * 1", "django.core.management.call_command", ["send_read_report", "--period", "weekly", "--to", "director@example.com"]),
+]
