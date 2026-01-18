@@ -4,4 +4,9 @@ from .models import Institution
 class InstitutionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Institution
-        fields = ["id", "name", "city", "address", "phone", "email", "website", "type"]
+        fields = ["id", "name", "city", "address", "phone", "email", "website", "type", "latitude", "longitude"]
+
+      
+
+
+
