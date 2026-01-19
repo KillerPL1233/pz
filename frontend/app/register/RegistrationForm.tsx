@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Mail, Lock, User, CheckCircle2, AlertCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Mail, Lock, User, AlertCircle, CheckCircle2 } from "lucide-react";
 
 interface FormData {
     firstName: string;
@@ -28,6 +29,8 @@ interface TouchedFields {
 }
 
 export default function RegistrationForm() {
+    const router = useRouter();
+
     const [formData, setFormData] = useState<FormData>({
         firstName: "",
         lastName: "",
@@ -37,7 +40,9 @@ export default function RegistrationForm() {
     });
 
     const [touched, setTouched] = useState<TouchedFields>({});
-    const [isSubmitted, setIsSubmitted] = useState(false);
+    const [serverError, setServerError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSuccess, setIsSuccess] = useState(false);
 
     const validateField = (name: keyof FormData, value: string): string | undefined => {
         switch (name) {
@@ -97,8 +102,9 @@ export default function RegistrationForm() {
         setTouched((prev) => ({ ...prev, [name]: true }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setServerError(null);
 
         setTouched({
             firstName: true,
@@ -109,11 +115,42 @@ export default function RegistrationForm() {
         });
 
         const hasErrors = Object.values(errors).some((err) => err !== undefined);
+        if (hasErrors) return;
 
-        if (!hasErrors) {
-            setIsSubmitted(true);
-            // tutaj później podepniesz API register()
-            // console.log("Form submitted:", formData);
+        setIsLoading(true);
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/auth/register/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    first_name: formData.firstName,
+                    last_name: formData.lastName,
+                    email: formData.email,
+                    password: formData.password,
+                    confirm_password: formData.confirmPassword,
+                }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                const msg =
+                    data?.email?.[0] ??
+                    data?.first_name?.[0] ??
+                    data?.last_name?.[0] ??
+                    data?.password?.[0] ??
+                    data?.confirm_password?.[0] ??
+                    data?.non_field_errors?.[0] ??
+                    data?.detail ??
+                    "Nie udało się zarejestrować. Spróbuj ponownie.";
+                throw new Error(String(msg));
+            }
+
+            setIsSuccess(true);
+        } catch (err: any) {
+            setServerError(err?.message ?? "Nie udało się zarejestrować. Spróbuj ponownie.");
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -135,22 +172,22 @@ export default function RegistrationForm() {
 
     const passwordStrength = getPasswordStrength();
 
-    if (isSubmitted) {
+    if (isSuccess) {
         return (
             <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle2 className="w-8 h-8 text-green-600" />
                 </div>
-                <h2 className="text-2xl font-semibold text-gray-900 mb-2">Konto utworzone!</h2>
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">Rejestracja zakończona sukcesem</h2>
                 <p className="text-gray-600 mb-6">
-                    Witaj, {formData.firstName}! Twoje konto zostało pomyślnie utworzone.
+                    Konto zostało utworzone. Możesz teraz przejść do logowania.
                 </p>
                 <button
-                    onClick={() => setIsSubmitted(false)}
-                    className="text-sm text-blue-600 hover:text-blue-700 font-medium"
                     type="button"
+                    onClick={() => router.push("/login")}
+                    className="w-full bg-blue-600 text-white py-2.5 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors font-medium"
                 >
-                    ← Wróć do formularza
+                    Przejdź do logowania
                 </button>
             </div>
         );
@@ -162,6 +199,12 @@ export default function RegistrationForm() {
                 <h1 className="text-3xl font-semibold text-gray-900 mb-2">Utwórz konto</h1>
                 <p className="text-gray-600">Załóż darmowe konto i zacznij korzystać</p>
             </div>
+
+            {serverError && (
+                <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    {serverError}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div className="grid grid-cols-2 gap-4">
@@ -185,6 +228,7 @@ export default function RegistrationForm() {
                                 }`}
                                 placeholder="Jan"
                                 autoComplete="given-name"
+                                disabled={isLoading}
                             />
                         </div>
                         {touched.firstName && errors.firstName && (
@@ -215,6 +259,7 @@ export default function RegistrationForm() {
                                 }`}
                                 placeholder="Kowalski"
                                 autoComplete="family-name"
+                                disabled={isLoading}
                             />
                         </div>
                         {touched.lastName && errors.lastName && (
@@ -246,6 +291,7 @@ export default function RegistrationForm() {
                             }`}
                             placeholder="jan.kowalski@example.com"
                             autoComplete="email"
+                            disabled={isLoading}
                         />
                     </div>
                     {touched.email && errors.email && (
@@ -276,6 +322,7 @@ export default function RegistrationForm() {
                             }`}
                             placeholder="••••••••"
                             autoComplete="new-password"
+                            disabled={isLoading}
                         />
                     </div>
 
@@ -338,6 +385,7 @@ export default function RegistrationForm() {
                             }`}
                             placeholder="••••••••"
                             autoComplete="new-password"
+                            disabled={isLoading}
                         />
                     </div>
                     {touched.confirmPassword && errors.confirmPassword && (
@@ -350,9 +398,10 @@ export default function RegistrationForm() {
 
                 <button
                     type="submit"
-                    className="w-full bg-blue-600 text-white py-2.5 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors font-medium"
+                    disabled={isLoading}
+                    className="w-full bg-blue-600 text-white py-2.5 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors font-medium disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                    Zarejestruj się
+                    {isLoading ? "Rejestracja..." : "Zarejestruj się"}
                 </button>
             </form>
 
