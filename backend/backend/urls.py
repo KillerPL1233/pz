@@ -21,6 +21,7 @@ urlpatterns = [
     path("api/alerts/", include("alerts.urls")),
     path("api/zfss/", include("zfss_app.urls")),
     path("api/pensum/", include("pensum.urls")),
+    path("api/auth/", include("accounts.urls")),
 ]
 
 if settings.DEBUG:

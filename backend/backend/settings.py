@@ -43,6 +43,7 @@ INSTALLED_APPS = [
      'institutions',
     'alerts',
     'pensum',
+    "accounts",
 ]
 
 
