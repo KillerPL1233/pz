@@ -15,7 +15,7 @@ urlpatterns = [
     path("api/message-categories/", include("message_categories.urls")),
     path("api/payroll/", include("payroll.urls")),
     path("api/delegations/", include("delegations.urls")),
-    path("api/notifications/", include("notifications.urls")),
+#   path("api/notifications/", include("notifications.urls")),
     path("api/institutions/", include("institutions.urls")),
     path("api/events/rss/", include("events.api_urls")),
     path("api/alerts/", include("alerts.urls")),
